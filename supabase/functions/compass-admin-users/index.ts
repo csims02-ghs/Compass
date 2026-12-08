@@ -24,7 +24,7 @@ async function setAssignments(uid:string,studentIds:string[]){
  return ids.length;
 }
 async function users(){
- const profilesRes=await admin.from("profiles").select("id,full_name,role,active,caseload_only").neq("role","platform_admin").order("full_name");
+ const profilesRes=await admin.from("profiles").select("id,full_name,role,active,caseload_only,profile_view_only").neq("role","platform_admin").order("full_name");
  if(profilesRes.error)throw profilesRes.error;
  const {data:authUsers,error:authError}=await admin.auth.admin.listUsers({page:1,perPage:1000});
  if(authError)throw authError;
@@ -57,6 +57,7 @@ Deno.serve(async request=>{
    if(input.action==="invite"){
      const email=String(input.email||"").trim().toLowerCase(),name=String(input.full_name||"").trim(),role=String(input.role||"");
      const studentIds=input.student_ids||[];
+     if(typeof input.profile_view_only!=="boolean" && input.profile_view_only!==undefined)return fail("Invalid access mode.");
      if(!validEmail(email)||name.length<2||name.length>120||!ALLOWED_ROLES.has(role)||!validIds(studentIds))return fail("Enter a valid name, email, staff role and student selection.");
      await verifyAssignments([...new Set(studentIds)]);
      const {data:existingAuth,error:readError}=await admin.auth.admin.listUsers({page:1,perPage:1000});
@@ -65,7 +66,7 @@ Deno.serve(async request=>{
      const {data:invitation,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{redirectTo:"https://csims02-ghs.github.io/Compass/invite.html",data:{full_name:name}});
      if(inviteError)return fail(inviteError.message,inviteError.status===429?429:400);
      const uid=invitation.user?.id;if(!uid)return fail("Supabase did not return a staff account.",502);
-     const {error:createError}=await admin.from("profiles").upsert({id:uid,full_name:name,role,active:true,caseload_only:true,school_id:null},{onConflict:"id"});
+     const {error:createError}=await admin.from("profiles").upsert({id:uid,full_name:name,role,active:true,caseload_only:true,school_id:null,profile_view_only:input.profile_view_only===true},{onConflict:"id"});
      if(createError)return fail("Invitation sent but COMPASS profile setup was incomplete. Contact the platform owner.",500);
      try{await setAssignments(uid,studentIds);return respond({ok:true,message:"Invitation sent and caseload assigned.",id:uid});}
      catch(e){return fail("Invitation sent, but caseload assignment needs review: "+String(e?.message||e),500);}
@@ -76,8 +77,11 @@ Deno.serve(async request=>{
      const {data:target,error:targetErr}=await admin.from("profiles").select("role,caseload_only,active").eq("id",uid).maybeSingle();
      if(targetErr||!target||target.role==="platform_admin")return fail("This staff member cannot be edited.",403);
      if(!target.caseload_only)return fail("Existing classroom-based staff must be migrated to caseload-only access before changing their scope.",409);
+     if(input.profile_view_only!==undefined && typeof input.profile_view_only!=="boolean")return fail("Invalid access mode.");
+     if(input.profile_view_only===true){const {error}=await admin.from("profiles").update({profile_view_only:true}).eq("id",uid);if(error)throw error;}
      const count=await setAssignments(uid,studentIds);
-     return respond({ok:true,message:"Caseload updated.",count});
+     if(input.profile_view_only===false){const {error}=await admin.from("profiles").update({profile_view_only:false}).eq("id",uid);if(error)throw error;}
+     return respond({ok:true,message:"Caseload and access updated.",count});
    }
    if(input.action==="set_active"){
      const uid=String(input.user_id||"");if(uid===OWNER_ID)return fail("Owner account cannot be changed.",403);
