@@ -29,10 +29,11 @@ async function users(){
  const {data:authUsers,error:authError}=await admin.auth.admin.listUsers({page:1,perPage:1000});
  if(authError)throw authError;
  const emails=new Map((authUsers.users||[]).map(u=>[u.id,u.email||""]));
+ const archived=new Set((authUsers.users||[]).filter(u=>u.app_metadata?.compass_staff_archived===true).map(u=>u.id));
  const ids=(profilesRes.data||[]).map(p=>p.id);
  const {data:assignments,error:aErr}=await admin.from("provider_caseloads").select("provider_user_id,student_id,status").in("provider_user_id",ids.length?ids:["00000000-0000-0000-0000-000000000000"]);
  if(aErr)throw aErr;
- const staff=(profilesRes.data||[]).map(p=>({...p,email:emails.get(p.id)||"",student_ids:(assignments||[]).filter(x=>x.provider_user_id===p.id&&x.status==="active").map(x=>x.student_id)}));
+ const staff=(profilesRes.data||[]).filter(p=>!archived.has(p.id)).map(p=>({...p,email:emails.get(p.id)||"",student_ids:(assignments||[]).filter(x=>x.provider_user_id===p.id&&x.status==="active").map(x=>x.student_id)}));
  const {data:students,error:sErr}=await admin.from("students").select("id,display_label,student_code,grade_level").order("display_label");
  if(sErr)throw sErr;
  return {staff,students};
@@ -70,6 +71,38 @@ Deno.serve(async request=>{
      try{await setAssignments(uid,studentIds);return respond({ok:true,message:"Invitation sent and caseload assigned.",id:uid});}
      catch(e){return fail("Invitation sent, but caseload assignment needs review: "+String(e?.message||e),500);}
    }
+   if(input.action==="edit"||input.action==="delete"){
+     const uid=String(input.user_id||"");
+     if(uid===OWNER_ID||!validIds([uid]))return fail("Invalid or protected account.",403);
+     const {data:target,error:targetErr}=await admin.from("profiles").select("role,caseload_only,active,full_name").eq("id",uid).maybeSingle();
+     if(targetErr||!target||target.role==="platform_admin")return fail("This account cannot be changed.",403);
+     const {data:authTarget,error:authTargetErr}=await admin.auth.admin.getUserById(uid);
+     if(authTargetErr||!authTarget.user)return fail("Staff login could not be verified.",404);
+     if(authTarget.user.app_metadata?.compass_staff_archived===true)return fail("This account has already been removed.",409);
+     if(input.action==="delete"){
+       if(input.confirm_delete!==true)return fail("Confirm removal of this staff account.");
+       const {error:deactivateError}=await admin.from("profiles").update({active:false}).eq("id",uid);
+       if(deactivateError)throw deactivateError;
+       const {error:banError}=await admin.auth.admin.updateUserById(uid,{ban_duration:"876000h",app_metadata:{compass_staff_archived:true}});
+       if(banError)return fail("Account was disabled but removal could not be completed. Retry removal.",500);
+       return respond({ok:true,message:"Staff account removed. Student records and staff history preserved."});
+     }
+     const name=String(input.full_name||"").trim(),email=String(input.email||"").trim().toLowerCase(),role=String(input.role||"");
+     if(name.length<2||name.length>120||!validEmail(email)||(!ALLOWED_ROLES.has(role)&&role!==target.role))return fail("Enter a valid name, email and staff role.");
+     if(!target.caseload_only&&role!==target.role)return fail("Classroom-based staff roles cannot be changed here.",409);
+     if(target.caseload_only&&!validIds(input.student_ids))return fail("Invalid student selection.");
+     if(target.caseload_only)await verifyAssignments([...new Set<string>(input.student_ids)]);
+     if(email!==(authTarget.user.email||"").toLowerCase()){
+       const {error:emailError}=await admin.auth.admin.updateUserById(uid,{email});
+       if(emailError)return fail(emailError.message,400);
+     }
+     const updates:Record<string,unknown>={full_name:name,role};
+     
+     const {error:profileError}=await admin.from("profiles").update(updates).eq("id",uid);
+     if(profileError)throw profileError;
+     if(target.caseload_only)await setAssignments(uid,input.student_ids);
+     return respond({ok:true,message:"Staff account updated."});
+   }
    if(input.action==="assign"){
      const uid=String(input.user_id||"");const studentIds=input.student_ids||[];
      if(uid===OWNER_ID||!validIds(studentIds))return fail("Invalid staff or student selection.");
@@ -83,6 +116,8 @@ Deno.serve(async request=>{
      const uid=String(input.user_id||"");if(uid===OWNER_ID)return fail("Owner account cannot be changed.",403);
      const {data:target}=await admin.from("profiles").select("role,caseload_only").eq("id",uid).maybeSingle();
      if(!target||target.role==="platform_admin"||!target.caseload_only)return fail("Only caseload-only staff can be changed.",403);
+     const {data:authTarget,error:authTargetError}=await admin.auth.admin.getUserById(uid);
+     if(authTargetError||!authTarget.user||authTarget.user.app_metadata?.compass_staff_archived===true)return fail("Removed staff cannot be enabled.",403);
      const active=input.active===true;
      const {error}=await admin.from("profiles").update({active}).eq("id",uid);if(error)throw error;
      return respond({ok:true,message:active?"User access enabled.":"User access disabled."});
