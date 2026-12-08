@@ -30,21 +30,22 @@ const button=document.createElement("button");button.type="button";button.datase
 nav.insertBefore(button,nav.querySelector('button[data-page="settings"]'));
 const page=document.createElement("section");page.id="page-admin-users";page.className="page";page.hidden=true;page.innerHTML=
 '<div class="content"><div class="page-head"><div><h1>User Administration</h1><p class="subtitle">Invite staff, choose their email and assign a student caseload.</p></div></div>'+
-'<div class="admin-columns"><article class="card admin-panel"><h2 id="adminFormHeading">Invite Staff</h2>'+
+'<div class="admin-columns"><article class="card admin-panel"><h2 id="adminFormHeading">Add User</h2>'+
 '<p class="help">Only the platform owner can invite staff. Staff set their own password using their invitation email.</p>'+
 '<form id="adminForm"><label>Full name<input id="adminFullName" class="control" required minlength="2" maxlength="120"></label>'+
 '<label>Email address<input id="adminEmail" type="email" class="control" required></label>'+
 '<label>Role<select id="adminRole" class="control"><option value="rbt">RBT</option><option value="para">Paraprofessional</option><option value="teacher">Teacher</option><option value="bcba">BCBA</option></select></label>'+
-'<label>Access permissions<select id="adminAccessMode" class="control"><option value="full">Standard staff access</option><option value="profile">Student Profile only — view only</option></select></label><p class="help">Profile only allows viewing assigned student profiles. No edits, program runner, offline programs, session notes, reports or administration.</p><label>Student caseload</label><div class="student-choices" id="adminStudents">Loading students…</div>'+
+'<label>Access permissions<select id="adminAccessMode" class="control"><option value="profile">Student Profile only — view only</option><option value="full">Standard staff access</option></select></label><p class="help">Profile only allows viewing assigned student profiles. No edits, program runner, offline programs, session notes, reports or administration.</p><label>Student caseload</label><div class="student-choices" id="adminStudents">Loading students…</div>'+
 '<p class="help">Newly invited staff can access only students assigned here. You can adjust their caseload later.</p>'+
-'<div class="button-row"><button class="btn primary" id="adminSubmit" type="submit">Send Invitation</button><button class="btn" id="adminCancel" type="button" hidden>Cancel Edit</button></div>'+
+'<div class="button-row"><button class="btn primary" id="adminSubmit" type="submit">Add User &amp; Send Invitation</button><button class="btn" id="adminCancel" type="button" hidden>Cancel Edit</button></div>'+
 '<div id="adminMessage" role="status"></div></form></article>'+
-'<article class="card admin-panel"><div class="panel-head"><h2>Staff Accounts</h2><button class="btn small" id="adminRefresh" type="button">Refresh</button></div>'+
+'<article class="card admin-panel"><div class="panel-head"><h2>Staff Accounts</h2><div class="button-row"><button class="btn primary small" id="adminAddUser" type="button">+ Add User</button><button class="btn small" id="adminRefresh" type="button">Refresh</button></div></div>'+
 '<div id="adminStaff">Loading staff…</div></article></div></div>';
 main.appendChild(page);
 button.addEventListener("click",()=>{extraOpen();refresh()});
 el("adminCancel").addEventListener("click",reset);
 el("adminRefresh").addEventListener("click",refresh);
+el("adminAddUser").addEventListener("click",()=>{if(el("adminSubmit").disabled)return;reset();message("");el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});el("adminFullName").focus({preventScroll:true});});
 el("adminForm").addEventListener("submit",submit);
 el("adminStudents").addEventListener("change",()=>{assigned=[...el("adminStudents").querySelectorAll("input:checked")].map(n=>n.value)});
 el("adminStaff").addEventListener("click",async event=>{
@@ -86,7 +87,7 @@ async function refresh(){try{const d=await api({action:"list"});staff=d.staff||[
 function reset(){
  editing=null;assigned=[];el("adminForm").reset();
  ["adminFullName","adminEmail","adminRole"].forEach(id=>el(id).disabled=false);
- el("adminFormHeading").textContent="Invite Staff";el("adminSubmit").textContent="Send Invitation";el("adminCancel").hidden=true;renderStudents();
+ el("adminFormHeading").textContent="Add User";el("adminSubmit").textContent="Add User & Send Invitation";el("adminCancel").hidden=true;renderStudents();
 }
 async function submit(event){
  event.preventDefault();const btn=el("adminSubmit");btn.disabled=true;message(editing?"Saving caseload…":"Sending invitation…");
