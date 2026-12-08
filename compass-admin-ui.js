@@ -2,7 +2,7 @@
 "use strict";
 const OWNER_ID="68ded28a-24f6-44eb-a623-e12a5c76a3e0",cfg=window.COMPASS_CONFIG;
 if(!cfg||!window.supabase)return;
-const sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_PUBLISHABLE_KEY);
+const sb=window.COMPASS_SUPABASE_CLIENT||window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_PUBLISHABLE_KEY);
 const el=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let assigned=[],staff=[],students=[],editing=null,mounted=false;
@@ -102,5 +102,5 @@ async function gate(){
  if(profile?.role==="platform_admin"&&profile.active===true){setup();if(location.hash==="#admin-users"){extraOpen();refresh()}}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>gate(),{once:true});else gate();
-sb.auth.onAuthStateChange(event=>{if(event==="SIGNED_IN")gate()});
+sb.auth.onAuthStateChange(event=>{if(event==="SIGNED_IN")setTimeout(()=>gate(),0)});
 })();
