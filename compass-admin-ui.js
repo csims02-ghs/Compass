@@ -35,7 +35,7 @@ const page=document.createElement("section");page.id="page-admin-users";page.cla
 '<form id="adminForm"><label>Full name<input id="adminFullName" class="control" required minlength="2" maxlength="120"></label>'+
 '<label>Email address<input id="adminEmail" type="email" class="control" required></label>'+
 '<label>Role<select id="adminRole" class="control"><option value="rbt">RBT</option><option value="para">Paraprofessional</option><option value="teacher">Teacher</option><option value="bcba">BCBA</option></select></label>'+
-'<label>Student caseload</label><div class="student-choices" id="adminStudents">Loading students…</div>'+
+'<label>Access permissions<select id="adminAccessMode" class="control"><option value="profile">Student Profile only — view only</option><option value="full">Standard staff access</option></select></label><p class="help">Profile only allows viewing assigned student profiles. No edits, program runner, offline programs, session notes, reports or administration.</p><label>Student caseload</label><div class="student-choices" id="adminStudents">Loading students…</div>'+
 '<p class="help">Newly invited staff can access only students assigned here. You can adjust their caseload later.</p>'+
 '<div class="button-row"><button class="btn primary" id="adminSubmit" type="submit">Add User &amp; Send Invitation</button><button class="btn" id="adminCancel" type="button" hidden>Cancel Edit</button></div>'+
 '<div id="adminMessage" role="status"></div></form></article>'+
@@ -52,9 +52,9 @@ el("adminStaff").addEventListener("click",async event=>{
  const edit=event.target.closest("[data-edit-id]"),toggle=event.target.closest("[data-toggle-id]");
  if(edit){const u=staff.find(s=>s.id===edit.dataset.editId);if(!u||!u.caseload_only)return;
  editing=u.id;assigned=[...u.student_ids];
- el("adminFormHeading").textContent="Edit Caseload";el("adminFullName").value=u.full_name||"";el("adminEmail").value=u.email||"";el("adminRole").value=u.role;
+ el("adminFormHeading").textContent="Edit Caseload & Access";el("adminAccessMode").value=u.profile_view_only?"profile":"full";el("adminFullName").value=u.full_name||"";el("adminEmail").value=u.email||"";el("adminRole").value=u.role;
  ["adminFullName","adminEmail","adminRole"].forEach(id=>el(id).disabled=true);
- el("adminSubmit").textContent="Save Caseload";el("adminCancel").hidden=false;renderStudents();el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});}
+ el("adminSubmit").textContent="Save Access & Caseload";el("adminCancel").hidden=false;renderStudents();el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});}
  if(toggle){const u=staff.find(s=>s.id===toggle.dataset.toggleId);if(!u||!u.caseload_only)return;
  if(!confirm((u.active?"Disable":"Enable")+" access for "+u.email+"?"))return;
  try{const r=await api({action:"set_active",user_id:u.id,active:!u.active});message(r.message,"ok");await refresh()}catch(e){message(e.message,"error")}}
@@ -77,8 +77,8 @@ function renderStudents(){
 function renderStaff(){
  const n=el("adminStaff");if(!n)return;
  n.innerHTML=staff.length?staff.map(u=>
- '<div class="user-row"><div><strong>'+esc(u.full_name||u.email)+'</strong><small>'+esc(u.email)+' · '+esc(u.role.toUpperCase())+' · '+(u.active?"Active":"Disabled")+'</small><small>'+ (u.caseload_only?u.student_ids.length+" assigned student(s)":"Existing classroom-based staff") +'</small></div><div class="button-row">'+
- '<button class="btn small" data-edit-id="'+esc(u.id)+'" '+(u.caseload_only?"":"disabled")+'>Caseload</button>'+
+ '<div class="user-row"><div><strong>'+esc(u.full_name||u.email)+'</strong><small>'+esc(u.email)+' · '+esc(u.role.toUpperCase())+' · '+(u.active?"Active":"Disabled")+'</small><small>'+ (u.caseload_only?u.student_ids.length+" assigned student(s) · "+(u.profile_view_only?"Profile only":"Standard access"):"Existing classroom-based staff") +'</small></div><div class="button-row">'+
+ '<button class="btn small" data-edit-id="'+esc(u.id)+'" '+(u.caseload_only?"":"disabled")+'>Access &amp; Caseload</button>'+
  (u.caseload_only?'<button class="btn small" data-toggle-id="'+esc(u.id)+'">'+(u.active?"Disable":"Enable")+'</button>':"")+
  '</div></div>'
  ).join(""):"No staff accounts yet.";
@@ -92,8 +92,8 @@ function reset(){
 async function submit(event){
  event.preventDefault();const btn=el("adminSubmit");btn.disabled=true;message(editing?"Saving caseload…":"Sending invitation…");
  try{
- const response=editing?await api({action:"assign",user_id:editing,student_ids:assigned}):
- await api({action:"invite",full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:el("adminRole").value,student_ids:assigned});
+ const response=editing?await api({action:"assign",user_id:editing,student_ids:assigned,profile_view_only:el("adminAccessMode").value==="profile"}):
+ await api({action:"invite",full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:el("adminRole").value,student_ids:assigned,profile_view_only:el("adminAccessMode").value==="profile"});
  reset();message(response.message||"Saved.","ok");await refresh();
  }catch(e){message(e.message,"error")}finally{btn.disabled=false}
 }
