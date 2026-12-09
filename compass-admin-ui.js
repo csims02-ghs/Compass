@@ -8,14 +8,21 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let assigned=[],staff=[],students=[],editing=null,mounted=false;
 const sectionOptions=[["students","Student Profiles"],["goals","IEP Goals"],["programs","Assigned program names and status (no opening/running)"],["notes","Session Notes"],["reports","IEP progress summary"]];
 const defaultSections=["students","goals"];
+const modeFor=u=>u.role!=="view_only"?"full":Array.isArray(u.viewer_sections)&&u.viewer_sections.length===1&&u.viewer_sections[0]==="reports"?"reports":"view";
+const modeLabel=m=>m==="full"?"Full Access":m==="reports"?"Report View Only":"View Only";
+const accessMode=()=>el("adminAccessMode").value;
+const chosenRole=()=>accessMode()==="full"?el("adminRole").value:"view_only";
 function renderPermissions(values=defaultSections){
- const panel=el("adminPermissions"),target=staff.find(u=>u.id===editing),viewer=el("adminRole").value==="view_only";
+ const panel=el("adminPermissions"),target=staff.find(u=>u.id===editing),mode=accessMode(),viewer=mode==="view";
  panel.hidden=!viewer;
+ el("adminRoleLabel").hidden=mode!=="full";
+ el("adminRole").disabled=mode!=="full";
+ el("adminRole").required=mode==="full";
  panel.innerHTML='<fieldset style="border:1px solid #d5e1ec;border-radius:12px;padding:12px;margin:10px 0"><legend>Website access</legend>'+sectionOptions.map(([key,label])=>'<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-view-section="'+key+'" '+(values.includes(key)?'checked':'')+'><span>'+esc(label)+'</span></label>').join('')+'<p class="help">Unchecked sections are blank. All enabled sections are read-only. Offline Programs, Admin, data entry and running programs remain blocked.</p></fieldset>';
- el("adminRoleHelp").textContent=viewer?"Select exactly what this person can view.":"This role uses standard staff access. Choose View Only to customize read-only sections.";
- if(target&&!target.caseload_only)el("adminRoleHelp").textContent+=viewer?" Saving converts this classroom-based account to access only the students selected below. Returning to a standard role later retains that selected caseload.":" Classroom-based staff retain their existing scope unless converted to View Only.";
+ el("adminRoleHelp").textContent=mode==="full"?"Staff can use the regular COMPASS tools permitted by their staff role, for selected students. Full Access does not grant platform administration.":mode==="reports"?"Read-only student reports, IEP progress and behavior-rate summaries. Other sections, program execution and editing are blocked.":"Select exactly what this person can view.";
+ if(target&&!target.caseload_only)el("adminRoleHelp").textContent+=" Saving switches classroom-based access to the individually selected students. This requires confirmation.";
 }
-function selectedSections(){return el("adminRole").value==="view_only"?[...el("adminPermissions").querySelectorAll("[data-view-section]:checked")].map(n=>n.dataset.viewSection):null}
+function selectedSections(){return accessMode()==="reports"?["reports"]:accessMode()==="view"?[...el("adminPermissions").querySelectorAll("[data-view-section]:checked")].map(n=>n.dataset.viewSection):null}
 async function viewAs(id){if(typeof window.COMPASS_VIEW_AS!=="function"){message("Reload COMPASS to activate View As.","error");return}await window.COMPASS_VIEW_AS(id)}
 function extraOpen(){const items=el("compassAdditionalNav"),toggle=el("compassAdditionalToggle");if(items)items.hidden=false;if(toggle)toggle.setAttribute("aria-expanded","true")}
 function setup(){
@@ -45,10 +52,11 @@ const page=document.createElement("section");page.id="page-admin-users";page.cla
 '<p class="help">Only the platform owner can invite staff. Staff set their own password using their invitation email.</p>'+
 '<form id="adminForm"><label>Full name<input id="adminFullName" class="control" required minlength="2" maxlength="120"></label>'+
 '<label>Email address<input id="adminEmail" type="email" class="control" required></label>'+
-'<label>Role<select id="adminRole" class="control"><option value="view_only">View Only</option><option value="rbt" selected>RBT</option><option value="para">Paraprofessional</option><option value="teacher">Teacher</option><option value="bcba">BCBA</option></select></label>'+
+'<label>Access mode<select id="adminAccessMode" class="control"><option value="full" selected>Full Access</option><option value="reports">Report View Only</option><option value="view">View Only (custom)</option></select></label>'+
+'<label id="adminRoleLabel">Staff role<select id="adminRole" class="control" required><option value="" disabled>Select staff role</option><option value="rbt" selected>RBT</option><option value="para">Paraprofessional</option><option value="teacher">Teacher</option><option value="bcba">BCBA</option></select></label>'+
 '<p class="help" id="adminRoleHelp"></p><div id="adminPermissions" hidden></div>'+
-'<label>Student caseload</label><div class="student-choices" id="adminStudents">Loading students…</div>'+
-'<p class="help">Newly invited staff can access only students assigned here. View Only permits read-only student profiles and IEP goals; programs, data entry, offline programs, notes, reports and administration are unavailable.</p>'+
+'<label>Students this user can access</label><div class="button-row" style="margin-bottom:7px"><button class="btn small" type="button" id="adminSelectAll">Select All</button><button class="btn small" type="button" id="adminClearAll">Clear All</button><small id="adminStudentCount"></small></div><div class="student-choices" id="adminStudents">Loading students…</div>'+
+'<p class="help">Check each student this user may access. Unchecked students are excluded from the assigned caseload. An empty selection means no assigned students.</p>'+
 '<div class="button-row"><button class="btn primary" id="adminSubmit" type="submit">Add User &amp; Send Invitation</button><button class="btn" id="adminPreview" type="button" hidden>View As (saved access)</button><button class="btn" id="adminCancel" type="button" hidden>Cancel Edit</button></div>'+
 '<div id="adminMessage" role="status"></div></form></article>'+
 '<article class="card admin-panel"><div class="panel-head"><h2>Staff Accounts</h2><div class="button-row"><button class="btn primary small" id="adminAddUser" type="button">+ Add User</button><button class="btn small" id="adminRefresh" type="button">Refresh</button></div></div>'+
@@ -59,17 +67,23 @@ el("adminCancel").addEventListener("click",reset);el("adminPreview").addEventLis
 el("adminRefresh").addEventListener("click",refresh);
 el("adminAddUser").addEventListener("click",()=>{if(el("adminSubmit").disabled)return;reset();message("");el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});el("adminFullName").focus({preventScroll:true});});
 el("adminForm").addEventListener("submit",submit);
-el("adminRole").addEventListener("change",()=>{renderPermissions(staff.find(u=>u.id===editing)?.viewer_sections??defaultSections);renderStudents()});
+el("adminAccessMode").addEventListener("change",()=>{const u=staff.find(u=>u.id===editing);renderPermissions(u&&modeFor(u)==="view"?u.viewer_sections??defaultSections:defaultSections)});
+el("adminSelectAll").addEventListener("click",()=>{assigned=students.map(s=>s.id);renderStudents()});
+el("adminClearAll").addEventListener("click",()=>{assigned=[];renderStudents()});
 renderPermissions();
-el("adminStudents").addEventListener("change",()=>{assigned=[...el("adminStudents").querySelectorAll("input:checked")].map(n=>n.value)});
+el("adminStudents").addEventListener("change",()=>{assigned=[...el("adminStudents").querySelectorAll("input:checked")].map(n=>n.value);el("adminStudentCount").textContent=assigned.length+" selected"});
 el("adminStaff").addEventListener("click",async event=>{
  const edit=event.target.closest("[data-edit-id]"),toggle=event.target.closest("[data-toggle-id]"),remove=event.target.closest("[data-delete-id]"),preview=event.target.closest("[data-view-as-id]");
  if(el("adminSubmit").disabled)return;
  if(preview){try{await viewAs(preview.dataset.viewAsId)}catch(e){message(e.message,"error")}return}
  if(edit){const u=staff.find(s=>s.id===edit.dataset.editId);if(!u)return;
  editing=u.id;assigned=[...u.student_ids];
- el("adminFormHeading").textContent="Edit Staff Account";el("adminFullName").value=u.full_name||"";el("adminEmail").value=u.email||"";if(![...el("adminRole").options].some(o=>o.value===u.role)){const option=new Option(u.role,u.role);option.dataset.existingRole="true";el("adminRole").add(option)}el("adminRole").value=u.role;
- ["adminFullName","adminEmail"].forEach(id=>el(id).disabled=false);el("adminRole").disabled=false;[...el("adminRole").options].forEach(o=>o.disabled=!u.caseload_only&&o.value!==u.role&&o.value!=="view_only");
+ el("adminFormHeading").textContent="Edit Staff Account";el("adminFullName").value=u.full_name||"";el("adminEmail").value=u.email||"";
+ el("adminRole").querySelectorAll("[data-existing-role]").forEach(o=>o.remove());
+ if(u.role!=="view_only"&&![...el("adminRole").options].some(o=>o.value===u.role)){const option=new Option(u.role,u.role);option.dataset.existingRole="true";el("adminRole").add(option)}
+ el("adminRole").value=u.role==="view_only"?"":u.role;
+ el("adminAccessMode").value=modeFor(u);
+ ["adminFullName","adminEmail"].forEach(id=>el(id).disabled=false);
  el("adminSubmit").textContent="Save Changes";el("adminCancel").hidden=false;el("adminPreview").hidden=false;renderStudents();renderPermissions(u.viewer_sections??defaultSections);el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});}
  if(remove){const u=staff.find(s=>s.id===remove.dataset.deleteId);if(!u)return;
  if(!confirm("Delete staff account for "+(u.full_name||u.email)+"? Their login will be blocked and the account removed from this list. Existing student records will be preserved."))return;
@@ -92,12 +106,12 @@ function renderStudents(){
  n.innerHTML=students.length?students.map(s=>
  '<label><input type="checkbox" value="'+esc(s.id)+'" '+(assigned.includes(s.id)?"checked":"")+'><span>'+esc(s.display_label||s.student_code||"Student")+' <small class="help">'+esc(s.grade_level||"")+'</small></span></label>'
   ).join(""):"No students available.";
- const target=staff.find(u=>u.id===editing);if(target&&!target.caseload_only&&el("adminRole").value!=="view_only")n.querySelectorAll("input").forEach(i=>i.disabled=true);
+ el("adminStudentCount").textContent=assigned.length+" selected";
 }
 function renderStaff(){
  const n=el("adminStaff");if(!n)return;
  n.innerHTML=staff.length?staff.map(u=>
- '<div class="user-row"><div><strong>'+esc(u.full_name||u.email)+'</strong><small>'+esc(u.email)+' · '+esc(u.role==="view_only"?"VIEW ONLY":u.role.toUpperCase())+' · '+(u.active?"Active":"Disabled")+'</small><small>'+ (u.caseload_only?u.student_ids.length+" assigned student(s)":"Existing classroom-based staff") +'</small></div><div class="button-row">'+
+ '<div class="user-row"><div><strong>'+esc(u.full_name||u.email)+'</strong><small>'+esc(u.email)+' · '+esc(modeLabel(modeFor(u))+(u.role!=="view_only"?" · "+u.role.toUpperCase():""))+' · '+(u.active?"Active":"Disabled")+'</small><small>'+ (u.caseload_only?u.student_ids.length+" assigned student(s)":"Existing classroom-based staff") +'</small></div><div class="button-row">'+
  '<button class="btn small" data-edit-id="'+esc(u.id)+'">Edit</button><button class="btn small" data-view-as-id="'+esc(u.id)+'">View As</button><button class="btn small danger" data-delete-id="'+esc(u.id)+'">Delete</button>'+
  (u.caseload_only?'<button class="btn small" data-toggle-id="'+esc(u.id)+'">'+(u.active?"Disable":"Enable")+'</button>':"")+
  '</div></div>'
@@ -105,15 +119,15 @@ function renderStaff(){
 }
 async function refresh(){try{const d=await api({action:"list"});staff=d.staff||[];students=d.students||[];renderStudents();renderStaff()}catch(e){message(e.message,"error")}}
 function reset(){
- editing=null;assigned=[];el("adminRole").querySelectorAll("[data-existing-role]").forEach(o=>o.remove());el("adminForm").reset();[...el("adminRole").options].forEach(o=>o.disabled=false);
+ editing=null;assigned=[];el("adminRole").querySelectorAll("[data-existing-role]").forEach(o=>o.remove());el("adminForm").reset();
  ["adminFullName","adminEmail","adminRole"].forEach(id=>el(id).disabled=false);
  el("adminFormHeading").textContent="Add User";el("adminSubmit").textContent="Add User & Send Invitation";el("adminCancel").hidden=true;el("adminPreview").hidden=true;renderStudents();renderPermissions();
 }
 async function submit(event){
- event.preventDefault();const target=staff.find(u=>u.id===editing),convert=!!(target&&!target.caseload_only&&el("adminRole").value==="view_only");if(convert&&!confirm("Convert this account to View Only? It will lose classroom-wide access and will see only the "+assigned.length+" individually selected student(s). Changing back to a standard role later retains that selected caseload."))return;const btn=el("adminSubmit");btn.disabled=true;message(editing?"Saving staff account…":"Sending invitation…");
+ event.preventDefault();const target=staff.find(u=>u.id===editing),convert=!!(target&&!target.caseload_only);if(!chosenRole()){message("Choose a staff role for Full Access.","error");return}if(convert&&!confirm("Switch this account to individually selected student access ("+assigned.length+" students) and "+modeLabel(accessMode())+"? Existing classroom-wide access will be replaced by this caseload."))return;const btn=el("adminSubmit");btn.disabled=true;message(editing?"Saving staff account…":"Sending invitation…");
  try{
- const response=editing?await api({action:"edit",user_id:editing,full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:el("adminRole").value,student_ids:assigned,viewer_sections:selectedSections(),confirm_caseload_conversion:convert}):
- await api({action:"invite",full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:el("adminRole").value,student_ids:assigned,viewer_sections:selectedSections()});
+ const response=editing?await api({action:"edit",user_id:editing,full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:chosenRole(),student_ids:assigned,viewer_sections:selectedSections(),confirm_caseload_conversion:convert}):
+ await api({action:"invite",full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:chosenRole(),student_ids:assigned,viewer_sections:selectedSections()});
  reset();message(response.message||"Saved.","ok");await refresh();
  }catch(e){message(e.message,"error")}finally{btn.disabled=false}
 }
