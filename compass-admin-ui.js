@@ -6,6 +6,17 @@ const sb=window.COMPASS_SUPABASE_CLIENT||window.supabase.createClient(cfg.SUPABA
 const el=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let assigned=[],staff=[],students=[],editing=null,mounted=false;
+const sectionOptions=[["students","Student Profiles"],["goals","IEP Goals"],["programs","Assigned program names and status (no opening/running)"],["notes","Session Notes"],["reports","IEP progress summary"]];
+const defaultSections=["students","goals"];
+function renderPermissions(values=defaultSections){
+ const panel=el("adminPermissions"),target=staff.find(u=>u.id===editing),viewer=el("adminRole").value==="view_only";
+ panel.hidden=!viewer;
+ panel.innerHTML='<fieldset style="border:1px solid #d5e1ec;border-radius:12px;padding:12px;margin:10px 0"><legend>Website access</legend>'+sectionOptions.map(([key,label])=>'<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-view-section="'+key+'" '+(values.includes(key)?'checked':'')+'><span>'+esc(label)+'</span></label>').join('')+'<p class="help">Unchecked sections are blank. All enabled sections are read-only. Offline Programs, Admin, data entry and running programs remain blocked.</p></fieldset>';
+ el("adminRoleHelp").textContent=viewer?"Select exactly what this person can view.":"This role uses standard staff access. Choose View Only to customize read-only sections.";
+ if(target&&!target.caseload_only)el("adminRoleHelp").textContent+=" Classroom-based staff retain their existing scope.";
+}
+function selectedSections(){return el("adminRole").value==="view_only"?[...el("adminPermissions").querySelectorAll("[data-view-section]:checked")].map(n=>n.dataset.viewSection):null}
+async function viewAs(id){if(typeof window.COMPASS_VIEW_AS!=="function"){message("Reload COMPASS to activate View As.","error");return}await window.COMPASS_VIEW_AS(id)}
 function extraOpen(){const items=el("compassAdditionalNav"),toggle=el("compassAdditionalToggle");if(items)items.hidden=false;if(toggle)toggle.setAttribute("aria-expanded","true")}
 function setup(){
 if(mounted)return;
@@ -35,6 +46,7 @@ const page=document.createElement("section");page.id="page-admin-users";page.cla
 '<form id="adminForm"><label>Full name<input id="adminFullName" class="control" required minlength="2" maxlength="120"></label>'+
 '<label>Email address<input id="adminEmail" type="email" class="control" required></label>'+
 '<label>Role<select id="adminRole" class="control"><option value="view_only">View Only</option><option value="rbt" selected>RBT</option><option value="para">Paraprofessional</option><option value="teacher">Teacher</option><option value="bcba">BCBA</option></select></label>'+
+'<p class="help" id="adminRoleHelp"></p><div id="adminPermissions" hidden></div>'+
 '<label>Student caseload</label><div class="student-choices" id="adminStudents">Loading students…</div>'+
 '<p class="help">Newly invited staff can access only students assigned here. View Only permits read-only student profiles and IEP goals; programs, data entry, offline programs, notes, reports and administration are unavailable.</p>'+
 '<div class="button-row"><button class="btn primary" id="adminSubmit" type="submit">Add User &amp; Send Invitation</button><button class="btn" id="adminCancel" type="button" hidden>Cancel Edit</button></div>'+
@@ -47,15 +59,18 @@ el("adminCancel").addEventListener("click",reset);
 el("adminRefresh").addEventListener("click",refresh);
 el("adminAddUser").addEventListener("click",()=>{if(el("adminSubmit").disabled)return;reset();message("");el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});el("adminFullName").focus({preventScroll:true});});
 el("adminForm").addEventListener("submit",submit);
+el("adminRole").addEventListener("change",()=>renderPermissions(staff.find(u=>u.id===editing)?.viewer_sections??defaultSections));
+renderPermissions();
 el("adminStudents").addEventListener("change",()=>{assigned=[...el("adminStudents").querySelectorAll("input:checked")].map(n=>n.value)});
 el("adminStaff").addEventListener("click",async event=>{
- const edit=event.target.closest("[data-edit-id]"),toggle=event.target.closest("[data-toggle-id]"),remove=event.target.closest("[data-delete-id]");
+ const edit=event.target.closest("[data-edit-id]"),toggle=event.target.closest("[data-toggle-id]"),remove=event.target.closest("[data-delete-id]"),preview=event.target.closest("[data-view-as-id]");
  if(el("adminSubmit").disabled)return;
+ if(preview){try{await viewAs(preview.dataset.viewAsId)}catch(e){message(e.message,"error")}return}
  if(edit){const u=staff.find(s=>s.id===edit.dataset.editId);if(!u)return;
  editing=u.id;assigned=[...u.student_ids];
  el("adminFormHeading").textContent="Edit Staff Account";el("adminFullName").value=u.full_name||"";el("adminEmail").value=u.email||"";if(![...el("adminRole").options].some(o=>o.value===u.role)){const option=new Option(u.role,u.role);option.dataset.existingRole="true";el("adminRole").add(option)}el("adminRole").value=u.role;
  ["adminFullName","adminEmail"].forEach(id=>el(id).disabled=false);el("adminRole").disabled=!u.caseload_only;el("adminStudents").querySelectorAll("input").forEach(n=>n.disabled=!u.caseload_only);
- el("adminSubmit").textContent="Save Changes";el("adminCancel").hidden=false;renderStudents();el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});}
+ el("adminSubmit").textContent="Save Changes";el("adminCancel").hidden=false;renderStudents();renderPermissions(u.viewer_sections??defaultSections);el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});}
  if(remove){const u=staff.find(s=>s.id===remove.dataset.deleteId);if(!u)return;
  if(!confirm("Delete staff account for "+(u.full_name||u.email)+"? Their login will be blocked and the account removed from this list. Existing student records will be preserved."))return;
  remove.disabled=true;try{const r=await api({action:"delete",user_id:u.id,confirm_delete:true});if(editing===u.id)reset();message(r.message,"ok");await refresh()}catch(e){message(e.message,"error")}finally{remove.disabled=false}return;}
@@ -67,7 +82,7 @@ el("adminStaff").addEventListener("click",async event=>{
 function message(msg,cls=""){const x=el("adminMessage");if(!x)return;x.textContent=msg||"";x.className=cls;}
 async function api(payload){
  const {data:{session}}=await sb.auth.getSession();if(!session?.access_token)throw Error("Please sign in again.");
- const {data,error}=await sb.functions.invoke("compass-admin-users",{body:payload});
+ const {data,error}=await sb.functions.invoke("compass-admin-users",{body:payload,headers:{Authorization:"Bearer "+session.access_token}});
  if(error){let d;try{d=await error.context.json()}catch(_){}throw Error(d?.error||error.message||"Unable to complete the request.")}
  if(data?.error)throw Error(data.error);
  return data;
@@ -83,7 +98,7 @@ function renderStaff(){
  const n=el("adminStaff");if(!n)return;
  n.innerHTML=staff.length?staff.map(u=>
  '<div class="user-row"><div><strong>'+esc(u.full_name||u.email)+'</strong><small>'+esc(u.email)+' · '+esc(u.role==="view_only"?"VIEW ONLY":u.role.toUpperCase())+' · '+(u.active?"Active":"Disabled")+'</small><small>'+ (u.caseload_only?u.student_ids.length+" assigned student(s)":"Existing classroom-based staff") +'</small></div><div class="button-row">'+
- '<button class="btn small" data-edit-id="'+esc(u.id)+'">Edit</button><button class="btn small danger" data-delete-id="'+esc(u.id)+'">Delete</button>'+
+ '<button class="btn small" data-edit-id="'+esc(u.id)+'">Edit</button><button class="btn small" data-view-as-id="'+esc(u.id)+'">View As</button><button class="btn small danger" data-delete-id="'+esc(u.id)+'">Delete</button>'+
  (u.caseload_only?'<button class="btn small" data-toggle-id="'+esc(u.id)+'">'+(u.active?"Disable":"Enable")+'</button>':"")+
  '</div></div>'
  ).join(""):"No staff accounts yet.";
@@ -92,13 +107,13 @@ async function refresh(){try{const d=await api({action:"list"});staff=d.staff||[
 function reset(){
  editing=null;assigned=[];el("adminRole").querySelectorAll("[data-existing-role]").forEach(o=>o.remove());el("adminForm").reset();
  ["adminFullName","adminEmail","adminRole"].forEach(id=>el(id).disabled=false);
- el("adminFormHeading").textContent="Add User";el("adminSubmit").textContent="Add User & Send Invitation";el("adminCancel").hidden=true;renderStudents();
+ el("adminFormHeading").textContent="Add User";el("adminSubmit").textContent="Add User & Send Invitation";el("adminCancel").hidden=true;renderStudents();renderPermissions();
 }
 async function submit(event){
  event.preventDefault();const btn=el("adminSubmit");btn.disabled=true;message(editing?"Saving staff account…":"Sending invitation…");
  try{
- const response=editing?await api({action:"edit",user_id:editing,full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:el("adminRole").value,student_ids:assigned}):
- await api({action:"invite",full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:el("adminRole").value,student_ids:assigned});
+ const response=editing?await api({action:"edit",user_id:editing,full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:el("adminRole").value,student_ids:assigned,viewer_sections:selectedSections()}):
+ await api({action:"invite",full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:el("adminRole").value,student_ids:assigned,viewer_sections:selectedSections()});
  reset();message(response.message||"Saved.","ok");await refresh();
  }catch(e){message(e.message,"error")}finally{btn.disabled=false}
 }
