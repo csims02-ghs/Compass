@@ -90,11 +90,11 @@ el("adminStaff").addEventListener("click",async event=>{
  editing=u.id;assigned=Array.isArray(u.student_ids)?u.student_ids.map(String):[];
  el("adminFormHeading").textContent="Edit Staff Account";el("adminFullName").value=u.full_name||"";el("adminEmail").value=u.email||"";
  el("adminRole").querySelectorAll("[data-existing-role]").forEach(o=>o.remove());
- if(u.role!=="view_only"&&![...el("adminRole").options].some(o=>o.value===u.role)){const option=new Option(u.role,u.role);option.dataset.existingRole="true";el("adminRole").add(option)}
+ if(u.role&&u.role!=="view_only"&&![...el("adminRole").options].some(o=>o.value===u.role)){const option=new Option(u.role,u.role);option.dataset.existingRole="true";el("adminRole").add(option)}
  el("adminRole").value=u.role==="view_only"?(u.viewer_staff_role||""):u.role;
- el("adminAccessMode").value=modeFor(u);
- ["adminFullName","adminEmail"].forEach(id=>el(id).disabled=false);
- el("adminSubmit").textContent="Save Changes";el("adminCancel").hidden=false;el("adminPreview").hidden=false;renderStudents();renderPermissions(u.viewer_sections??defaultSections);el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});}
+ el("adminAccessMode").value=u.setup_pending?"profile":modeFor(u);
+ ["adminFullName","adminEmail"].forEach(id=>el(id).disabled=false);el("adminEmail").readOnly=!!u.setup_pending;
+ el("adminSubmit").textContent="Save Changes";el("adminCancel").hidden=false;el("adminPreview").hidden=!!u.setup_pending;renderStudents();renderPermissions(u.viewer_sections??defaultSections);el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});}
  if(remove){const u=staff.find(s=>s.id===remove.dataset.deleteId);if(!u)return;
  if(!confirm("Delete staff account for "+(u.full_name||u.email)+"? Their login will be blocked and the account removed from this list. Existing student records will be preserved."))return;
  remove.disabled=true;try{const r=await api({action:"delete",user_id:u.id,confirm_delete:true});if(editing===u.id)reset();message(r.message,"ok");await refresh()}catch(e){message(e.message,"error")}finally{remove.disabled=false}return;}
@@ -136,9 +136,9 @@ function renderStudents(){
 function renderStaff(){
  const n=el("adminStaff");if(!n)return;
  n.innerHTML=staff.length?staff.map(u=>
- '<div class="user-row"><div><strong>'+esc(u.full_name||u.email)+'</strong><small>'+esc(u.email)+' · '+esc(modeLabel(modeFor(u))+" · "+(u.role==="view_only"?(u.viewer_staff_role||"Role not selected"):u.role).toUpperCase())+' · '+(u.active?"Active":"Disabled")+'</small><small>'+ (u.caseload_only?u.student_ids.length+" assigned student(s)":"Existing classroom-based staff") +'</small></div><div class="button-row">'+
- '<button class="btn small" data-edit-id="'+esc(u.id)+'">Edit</button><button class="btn small" data-view-as-id="'+esc(u.id)+'">View As</button><button class="btn small danger" data-delete-id="'+esc(u.id)+'">Delete</button>'+
- (u.caseload_only?'<button class="btn small" data-toggle-id="'+esc(u.id)+'">'+(u.active?"Disable":"Enable")+'</button>':"")+
+ '<div class="user-row"><div><strong>'+esc(u.full_name||u.email)+'</strong><small>'+esc(u.email)+' · '+esc(u.setup_pending?"Pending staff setup":modeLabel(modeFor(u))+" · "+(u.role==="view_only"?(u.viewer_staff_role||"Role not selected"):u.role).toUpperCase())+' · '+(u.setup_pending?"Invitation setup incomplete":u.active?"Active":"Disabled")+'</small><small>'+ (u.caseload_only?u.student_ids.length+" assigned student(s)":"Existing classroom-based staff") +'</small></div><div class="button-row">'+
+ '<button class="btn small" data-edit-id="'+esc(u.id)+'">'+(u.setup_pending?"Finish Setup":"Edit")+'</button>'+(!u.setup_pending?'<button class="btn small" data-view-as-id="'+esc(u.id)+'">View As</button><button class="btn small danger" data-delete-id="'+esc(u.id)+'">Delete</button>':'')+
+ (u.caseload_only&&!u.setup_pending?'<button class="btn small" data-toggle-id="'+esc(u.id)+'">'+(u.active?"Disable":"Enable")+'</button>':"")+
  '</div></div>'
  ).join(""):"No staff accounts yet.";
 }
@@ -155,7 +155,7 @@ async function refresh(){
 }
 function reset(){
  editing=null;assigned=[];el("adminRole").querySelectorAll("[data-existing-role]").forEach(o=>o.remove());el("adminForm").reset();
- ["adminFullName","adminEmail","adminRole"].forEach(id=>el(id).disabled=false);
+ ["adminFullName","adminEmail","adminRole"].forEach(id=>el(id).disabled=false);el("adminEmail").readOnly=false;
  el("adminFormHeading").textContent="Add User";el("adminSubmit").textContent="Add User & Send Invitation";el("adminCancel").hidden=true;el("adminPreview").hidden=true;renderStudents();renderPermissions();
 }
 async function submit(event){
