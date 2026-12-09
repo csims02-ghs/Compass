@@ -62,7 +62,7 @@ const page=document.createElement("section");page.id="page-admin-users";page.cla
 '<label>Students this user can access</label><div class="button-row" style="margin-bottom:7px"><button class="btn small" type="button" id="adminSelectAll">Select All</button><button class="btn small" type="button" id="adminClearAll">Clear All</button><small id="adminStudentCount"></small></div><div class="student-choices" id="adminStudents">Loading students…</div>'+
 '<p class="help">Check each student this user may access. Unchecked students are excluded from the assigned caseload. An empty selection means no assigned students.</p>'+
 '<div class="button-row"><button class="btn primary" id="adminSubmit" type="submit">Add User &amp; Send Invitation</button><button class="btn" id="adminPreview" type="button" hidden>View As (saved access)</button><button class="btn" id="adminCancel" type="button" hidden>Cancel Edit</button></div>'+
-'<div id="adminMessage" role="status"></div></form></article>'+
+'<div id="adminMessage" role="status"></div></form><section id="adminPasswordPanel" hidden style="margin-top:22px;border-top:1px solid #d5e1ec;padding-top:18px"><h3>Set Temporary Password</h3><p class="help">Change this staff member’s login password directly. No reset email is required. The staff member must choose a new password at their next sign-in.</p><form id="adminPasswordForm" autocomplete="off"><label>Temporary password<input id="adminTempPassword" type="password" class="control" autocomplete="new-password" minlength="12" maxlength="72" required></label><div class="button-row"><button type="button" class="btn small" id="adminGeneratePassword">Generate Strong Password</button><button type="button" class="btn small" id="adminShowPassword">Show Password</button></div><label>Confirm temporary password<input id="adminTempConfirm" type="password" class="control" autocomplete="new-password" minlength="12" maxlength="72" required></label><button type="submit" class="btn primary" id="adminSetPassword">Set Temporary Password</button><p class="help">Share the temporary password privately with the intended staff member. It is not sent by email or displayed again by COMPASS.</p><div id="adminPasswordMessage" role="status" style="font-size:14px;min-height:20px"></div></form></section></article>'+
 '<article class="card admin-panel"><div class="panel-head"><h2>Staff Accounts</h2><div class="button-row"><button class="btn primary small" id="adminAddUser" type="button">+ Add User</button><button class="btn small" id="adminRefresh" type="button">Refresh</button></div></div>'+
 '<div id="adminStaff">Loading staff…</div></article></div></div>';
 main.appendChild(page);
@@ -71,6 +71,19 @@ el("adminCancel").addEventListener("click",reset);el("adminPreview").addEventLis
 el("adminRefresh").addEventListener("click",refresh);
 el("adminAddUser").addEventListener("click",()=>{if(el("adminSubmit").disabled)return;reset();message("");el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});el("adminFullName").focus({preventScroll:true});});
 el("adminForm").addEventListener("submit",submit);
+el("adminPasswordForm").addEventListener("submit",setTemporaryPassword);
+el("adminGeneratePassword").addEventListener("click",()=>{
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@$%_-";
+ const bytes=crypto.getRandomValues(new Uint8Array(20));
+ const value="C!9a"+Array.from(bytes,b=>chars[b%chars.length]).join("");
+ el("adminTempPassword").value=value;el("adminTempConfirm").value=value;
+ el("adminTempPassword").type="text";el("adminShowPassword").textContent="Hide Password";
+ el("adminPasswordMessage").textContent="Generated locally. Copy it privately before saving.";
+});
+el("adminShowPassword").addEventListener("click",()=>{
+ const field=el("adminTempPassword");field.type=field.type==="password"?"text":"password";
+ el("adminShowPassword").textContent=field.type==="password"?"Show Password":"Hide Password";
+});
 el("adminAccessMode").addEventListener("change",()=>{const u=staff.find(u=>u.id===editing);renderPermissions(u&&modeFor(u)==="view"?u.viewer_sections??defaultSections:defaultSections)});
 el("adminSelectAll").addEventListener("click",()=>{if(!listReady||el("adminSubmit").disabled)return;assigned=students.map(s=>String(s.id));renderStudents()});
 el("adminClearAll").addEventListener("click",()=>{if(!listReady||el("adminSubmit").disabled)return;assigned=[];renderStudents()});
@@ -84,7 +97,7 @@ el("adminStudents").addEventListener("click",event=>{
 });
 el("adminStaff").addEventListener("click",async event=>{
  const edit=event.target.closest("[data-edit-id]"),toggle=event.target.closest("[data-toggle-id]"),remove=event.target.closest("[data-delete-id]"),preview=event.target.closest("[data-view-as-id]");
- if(el("adminSubmit").disabled)return;
+ if(el("adminSubmit").disabled||el("adminSetPassword").disabled)return;
  if(preview){try{await viewAs(preview.dataset.viewAsId)}catch(e){message(e.message,"error")}return}
  if(edit){const u=staff.find(s=>s.id===edit.dataset.editId);if(!u)return;
  editing=u.id;assigned=Array.isArray(u.student_ids)?u.student_ids.map(String):[];
@@ -94,7 +107,7 @@ el("adminStaff").addEventListener("click",async event=>{
  el("adminRole").value=u.role==="view_only"?(u.viewer_staff_role||""):u.role;
  el("adminAccessMode").value=u.setup_pending?"profile":modeFor(u);
  ["adminFullName","adminEmail"].forEach(id=>el(id).disabled=false);el("adminEmail").readOnly=!!u.setup_pending;
- el("adminSubmit").textContent="Save Changes";el("adminCancel").hidden=false;el("adminPreview").hidden=!!u.setup_pending;renderStudents();renderPermissions(u.viewer_sections??defaultSections);el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});}
+ el("adminSubmit").textContent="Save Changes";el("adminCancel").hidden=false;el("adminPreview").hidden=!!u.setup_pending;clearPasswordPanel();el("adminPasswordPanel").hidden=!!u.setup_pending||!u.active||!["bcba","teacher","rbt","para","view_only"].includes(u.role);renderStudents();renderPermissions(u.viewer_sections??defaultSections);el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});}
  if(remove){const u=staff.find(s=>s.id===remove.dataset.deleteId);if(!u)return;
  if(!confirm("Delete staff account for "+(u.full_name||u.email)+"? Their login will be blocked and the account removed from this list. Existing student records will be preserved."))return;
  remove.disabled=true;try{const r=await api({action:"delete",user_id:u.id,confirm_delete:true});if(editing===u.id)reset();message(r.message,"ok");await refresh()}catch(e){message(e.message,"error")}finally{remove.disabled=false}return;}
@@ -136,7 +149,7 @@ function renderStudents(){
 function renderStaff(){
  const n=el("adminStaff");if(!n)return;
  n.innerHTML=staff.length?staff.map(u=>
- '<div class="user-row"><div><strong>'+esc(u.full_name||u.email)+'</strong><small>'+esc(u.email)+' · '+esc(u.setup_pending?"Pending staff setup":modeLabel(modeFor(u))+" · "+(u.role==="view_only"?(u.viewer_staff_role||"Role not selected"):u.role).toUpperCase())+' · '+(u.setup_pending?"Invitation setup incomplete":u.active?"Active":"Disabled")+'</small><small>'+ (u.caseload_only?u.student_ids.length+" assigned student(s)":"Existing classroom-based staff") +'</small></div><div class="button-row">'+
+ '<div class="user-row"><div><strong>'+esc(u.full_name||u.email)+'</strong><small>'+esc(u.email)+' · '+esc(u.setup_pending?"Pending staff setup":modeLabel(modeFor(u))+" · "+(u.role==="view_only"?(u.viewer_staff_role||"Role not selected"):u.role).toUpperCase())+' · '+(u.setup_pending?"Invitation setup incomplete":u.active?"Active":"Disabled")+(u.password_change_required?" · Password change required":"")+'</small><small>'+ (u.caseload_only?u.student_ids.length+" assigned student(s)":"Existing classroom-based staff") +'</small></div><div class="button-row">'+
  '<button class="btn small" data-edit-id="'+esc(u.id)+'">'+(u.setup_pending?"Finish Setup":"Edit")+'</button>'+(!u.setup_pending?'<button class="btn small" data-view-as-id="'+esc(u.id)+'">View As</button><button class="btn small danger" data-delete-id="'+esc(u.id)+'">Delete</button>':'')+
  (u.caseload_only&&!u.setup_pending?'<button class="btn small" data-toggle-id="'+esc(u.id)+'">'+(u.active?"Disable":"Enable")+'</button>':"")+
  '</div></div>'
@@ -153,7 +166,25 @@ async function refresh(){
   renderStudents();renderStaff();
  }catch(e){if(seq!==refreshSeq)return;listReady=false;renderStudents();message(e.message,"error")}
 }
+function clearPasswordPanel(){
+ el("adminPasswordForm").reset();el("adminTempPassword").type="password";el("adminShowPassword").textContent="Show Password";el("adminPasswordMessage").textContent="";el("adminPasswordPanel").hidden=true;
+}
+async function setTemporaryPassword(event){
+ event.preventDefault();const u=staff.find(s=>s.id===editing),button=el("adminSetPassword"),msg=el("adminPasswordMessage");
+ if(!u||!u.active||u.setup_pending||button.disabled||el("adminSubmit").disabled)return;
+ const password=el("adminTempPassword").value,confirmation=el("adminTempConfirm").value;
+ if(password.length<12||new TextEncoder().encode(password).length>72||password!==confirmation){msg.textContent="Use matching passwords of at least 12 characters and no more than 72 UTF-8 bytes.";return}
+ if(!confirm("Reset the login password for "+u.email+"? Existing credentials will stop working. Student access and role will remain unchanged."))return;
+ button.disabled=true;el("adminSubmit").disabled=true;msg.textContent="Saving temporary password…";
+ try{
+  const result=await api({action:"set_temporary_password",user_id:u.id,password,confirm_reset:true});
+  el("adminPasswordForm").reset();el("adminTempPassword").type="password";el("adminShowPassword").textContent="Show Password";
+  msg.textContent=result.message||"Temporary password set.";await refresh();
+ }catch(e){msg.textContent=e.message||"Password reset failed."}
+ finally{button.disabled=false;el("adminSubmit").disabled=false}
+}
 function reset(){
+ clearPasswordPanel();
  editing=null;assigned=[];el("adminRole").querySelectorAll("[data-existing-role]").forEach(o=>o.remove());el("adminForm").reset();
  ["adminFullName","adminEmail","adminRole"].forEach(id=>el(id).disabled=false);el("adminEmail").readOnly=false;
  el("adminFormHeading").textContent="Add User";el("adminSubmit").textContent="Add User & Send Invitation";el("adminCancel").hidden=true;el("adminPreview").hidden=true;renderStudents();renderPermissions();
