@@ -180,7 +180,48 @@ async function openAt(i){
  else await loadRunner(next,seq);
 }
 $('programList').onclick=e=>{const b=e.target.closest('[data-index]');if(b)openAt(Number(b.dataset.index))};$('hubMenuBtn').onclick=()=>setHubMenu(!document.querySelector('.app').classList.contains('drawer-open'));$('hubMenuClose').onclick=()=>setHubMenu(false);$('hubBackdrop').onclick=()=>setHubMenu(false);$('search').oninput=renderList;['prevBtn','bottomPrevBtn'].forEach(x=>$(x).onclick=()=>openAt(S.index-1));['nextBtn','bottomNextBtn'].forEach(x=>$(x).onclick=()=>openAt(S.index+1));$('fullscreenBtn').onclick=toggleFullscreen;$('closeBtn').onclick=closeHub;
-const v25SavesInFlight=new Set(),v25SavesConfirmed=new Set();
+const v25SavesInFlight=new Set(),v25SavesConfirmed=new Set(),v25Pending=new Map();
+let v25RetryTimer=null;
+const v25Online=()=>navigator.onLine!==false;
+function v25Current(sp){return S.programs[S.index]?.id===sp.id&&S.runnerAssignmentId===sp.id}
+function v25SyncStatus(sp,message,kind=''){if(v25Current(sp))status(message,kind)}
+function v25Acknowledge(sp,entry,id){
+ if(v25Current(sp))$('runnerFrame').contentWindow?.postMessage({type:'COMPASS_DEMO_V18_SYNC_CONFIRMED',studentId:sp.student_id,outboxId:entry.id,runId:id},location.origin);
+}
+function v25ScheduleRetry(){
+ if(v25RetryTimer!==null){clearTimeout(v25RetryTimer);v25RetryTimer=null}
+ if(!v25Online()||!S.session?.user)return;
+ const due=[...v25Pending.values()].filter(x=>!v25SavesInFlight.has(x.key)).map(x=>x.nextAt);
+ if(!due.length)return;
+ v25RetryTimer=setTimeout(()=>{v25RetryTimer=null;v25FlushPending()},Math.max(250,Math.min(...due)-Date.now()));
+}
+function v25FlushPending(force=false){
+ if(!v25Online()||!S.session?.user)return;
+ for(const item of v25Pending.values()){
+  if(item.staffId!==S.session.user.id){v25Pending.delete(item.key);continue}
+  if(force)item.nextAt=Date.now();
+  if(item.nextAt<=Date.now())void saveV25Run(item.sp,item.entry);
+ }
+ v25ScheduleRetry();
+}
+function v25Reconnect(){
+ if(!v25Online()||!S.session?.user)return;
+ v25FlushPending(true);
+ const sp=S.programs[S.index];
+ if(usesV25Counting(sp)&&v25Current(sp))$('runnerFrame').contentWindow?.postMessage({type:'COMPASS_DEMO_V18_SYNC'},location.origin);
+}
+window.addEventListener('online',v25Reconnect);
+window.addEventListener('offline',()=>{
+ if(v25RetryTimer!==null){clearTimeout(v25RetryTimer);v25RetryTimer=null}
+ const sp=S.programs[S.index];
+ if(sp&&[...v25Pending.values()].some(x=>x.sp.id===sp.id))v25SyncStatus(sp,'Offline — run saved on device. Upload resumes automatically when connected.');
+});
+window.addEventListener('focus',v25Reconnect);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)v25Reconnect()});
+sb.auth.onAuthStateChange((event)=>{
+ if(event==='SIGNED_OUT'){if(v25RetryTimer!==null)clearTimeout(v25RetryTimer);v25RetryTimer=null;v25Pending.clear();v25SavesConfirmed.clear()}
+ else if(event==='TOKEN_REFRESHED')setTimeout(v25Reconnect,0);
+});
 async function sendV25Context(sp){
  if(!usesV25Adapter(sp)||sp.id!==S.programs[S.index]?.id||!S.session?.user)return;
  let goals=[];
@@ -240,29 +281,56 @@ function v25Payload(sp,run){
    v25_run:run,program_version:25};
 }
 async function saveV25Run(sp,entry){
- if(!usesV25Counting(sp)||entry?.kind!=='run_completed'||!entry.data?.id||entry.studentId!==sp.student_id)return;
+ if(!usesV25Counting(sp)||entry?.kind!=='run_completed'||!entry.data?.id||entry.studentId!==sp.student_id||!S.session?.user?.id)return;
  const id=String(entry.data.id),key=sp.id+':'+id;
- if(v25SavesInFlight.has(key)||v25SavesConfirmed.has(key))return;
+ if(v25SavesConfirmed.has(key)){v25Acknowledge(sp,entry,id);return}
+ if(v25SavesInFlight.has(key))return;
+ let item=v25Pending.get(key);
+ if(!item){
+  item={key,sp,entry,staffId:S.session.user.id,body:v25Payload(sp,entry.data),attempts:0,nextAt:Date.now()};
+  v25Pending.set(key,item);
+ }
+ if(item.staffId!==S.session.user.id)return;
+ if(!v25Online()){v25SyncStatus(sp,'Offline — run saved on device. Upload resumes automatically when connected.');return}
+ if(item.nextAt>Date.now()){v25ScheduleRetry();return}
  v25SavesInFlight.add(key);
  try{
-  const body=v25Payload(sp,entry.data);
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session?.access_token||session.user.id!==S.session.user.id)throw Error('Sign in to sync');
-  const response=await fetch(runtimeEndpoint({id:sp.id,view_token:sp.view_token,program:null}),{
-   method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':KEY},
-   body:JSON.stringify(body),cache:'no-store'
-  });
-  const data=await response.json().catch(()=>null);
-  if(!response.ok||!data?.ok||!data.session_id)throw Error(data?.error||'Cloud save not confirmed');
-  v25SavesConfirmed.add(key);
-  if(usesV25Counting(S.programs[S.index])&&S.programs[S.index]?.id===sp.id){
-   $('runnerFrame').contentWindow?.postMessage({type:'COMPASS_DEMO_V18_SYNC_CONFIRMED',studentId:sp.student_id,outboxId:entry.id,runId:id},location.origin);
+  v25SyncStatus(sp,'');
+  let session=await currentHubSession();
+  if(session.user.id!==item.staffId)throw Error('Sign in to sync');
+  const send=async(token)=>{
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+   try{
+    const response=await fetch(runtimeEndpoint({id:sp.id,view_token:sp.view_token,program:null}),{
+     method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':KEY},
+     body:JSON.stringify(item.body),cache:'no-store',signal:controller.signal
+    });
+    return {response,data:await response.json().catch(()=>null)};
+   }finally{clearTimeout(timeout)}
+  };
+  let result=await send(session.access_token);
+  if(result.response.status===401){
+   const {data,error}=await sb.auth.refreshSession();
+   if(error||!data?.session?.access_token||data.session.user.id!==item.staffId)throw Error('Staff sign-in must be renewed');
+   session=data.session;hubAuthSession=session;S.session=session;
+   result=await send(session.access_token);
   }
-  status('COMPASS confirmed completed-run save ('+data.saved_trial_events+' step records).','ok');
+  const {response,data}=result;
+  if(!response.ok||!data?.ok||!data.session_id)throw Error(data?.error||'Cloud save not confirmed');
+  if(S.session?.user?.id!==item.staffId||v25Pending.get(key)!==item)return;
+  v25SavesConfirmed.add(key);
+  v25Pending.delete(key);
+  v25Acknowledge(sp,entry,id);
+  v25SyncStatus(sp,'');
  }catch(error){
-  console.warn('V25 cloud save pending',error);
-  status('Run preserved on device; COMPASS cloud sync pending. Reopen the program when online to retry.','error');
- }finally{v25SavesInFlight.delete(key)}
+  if(v25Pending.get(key)!==item||S.session?.user?.id!==item.staffId)return;
+  console.warn('V25 cloud save will retry',error);
+  item.attempts++;
+  item.nextAt=Date.now()+Math.min(60000,2000*Math.pow(2,Math.min(item.attempts-1,5)));
+  if(!v25Online())v25SyncStatus(sp,'Offline — run saved on device. Upload resumes automatically when connected.');
+  else if(item.attempts>=3)v25SyncStatus(sp,'Cloud upload could not be confirmed. Your run is safe on this device; COMPASS is retrying automatically.','error');
+  else v25SyncStatus(sp,'');
+ }finally{v25SavesInFlight.delete(key);v25ScheduleRetry()}
 }
 // COMPASS SETUP SAVE PROXY V2. Only the currently opened student program can
 // request setup persistence. Staff tokens are NEVER posted to the iframe.
@@ -374,7 +442,7 @@ addEventListener('message',async e=>{
   void saveV25Run(sp,msg.payload);return;
  }
  if(msg.event==='context_ready'){status('COMPASS V25 linked to this student.','ok');return}
- if(msg.event==='run_completed'){status('Run saved on device; confirming COMPASS sync.');return}
+ if(msg.event==='run_completed'){if(v25Online())status('');else status('Offline — run saved on device. Upload resumes automatically when connected.');return}
  if(msg.event==='attention_upsert'){status('Interrupted run recorded on this device; central Needs Attention synchronization is not yet enabled.','error')}
 });
 
