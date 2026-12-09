@@ -2087,7 +2087,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
        const goalRows=items=>items.length?items.map(g=>'<article style="padding:14px 0;border-bottom:1px solid #dce7f0"><strong>'+esc(g.title||'Goal')+'</strong><p class="muted">'+esc([g.goal_area,g.status].filter(Boolean).join(' · '))+'</p>'+(g.description?'<p>'+esc(g.description)+'</p>':'')+'<p>Current: '+pct(g.current_percent)+' · Target: '+pct(g.target_percent)+'</p></article>').join(''):'<p>No goals available.</p>';
        let details='';
        if(section==='students'){const s=records[0]||student;details='<p>'+esc([s.student_code,s.grade_level&&('Grade '+s.grade_level),s.status].filter(Boolean).join(' · '))+'</p>'+(allowed.has('goals')?'<h2>IEP Goals</h2>'+goalRows(goals):'')}
-       else if(section==='goals'||section==='reports')details=(section==='reports'?'<p class="muted">IEP goal progress summary</p>':'')+goalRows(records);
+       else if(section==='goals'||section==='reports'){
+         details=goalRows(records);
+         if(section==='reports'){
+           const b=response.behavior_summary;
+           const rate=b&&b.rate_per_trial!=null&&Number.isFinite(Number(b.rate_per_trial))?Number(b.rate_per_trial).toFixed(2):'—';
+           details='<h2>Behavior Rates</h2>'+(b?'<div style="display:flex;flex-wrap:wrap;gap:22px;padding:14px;background:#eef5fc;border-radius:10px"><div><strong style="font-size:26px">'+esc(rate)+'</strong><p>Combined events / trial</p></div><div><strong>'+esc(b.combined_events)+'</strong><p>Combined behavior events</p></div><div><strong>'+esc(b.trials)+'</strong><p>Recorded trials</p></div></div><p class="muted">All saved dates · '+esc(b.recorded_events)+' recorded events + '+esc(b.review_events)+' user-confirmed source-review events. Potential overlap has not been independently reconciled. Rate is unavailable without scored trials.</p>'+((b.breakdown||[]).length?'<table class="table"><thead><tr><th>Behavior</th><th>Occurrences</th><th>Events / trial</th></tr></thead><tbody>'+b.breakdown.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.count)+'</td><td>'+(b.trials>0?(Number(x.count)/b.trials).toFixed(2):'—')+'</td></tr>').join('')+'</tbody></table>':'<p>No named behavior occurrences recorded.</p>'):'<p>Behavior data could not be loaded.</p>')+'<h2 style="margin-top:24px">IEP Goal Progress</h2>'+details;
+         }
+       }
        else if(section==='programs')details='<p class="muted">Assigned program names and status only. Programs cannot be opened or run.</p>'+(records.length?records.map(r=>'<article style="padding:14px 0;border-bottom:1px solid #dce7f0"><strong>'+esc(r.program_name)+'</strong><p>'+esc(r.status||'')+' · Goal: '+pct(r.goal_percentage)+'</p></article>').join(''):'<p>No assigned programs.</p>');
        else if(section==='notes')details=records.length?records.map(r=>'<article style="padding:14px 0;border-bottom:1px solid #dce7f0"><strong>'+esc(r.title||'Session Note')+'</strong><p class="muted">'+esc([r.note_date,r.note_type].filter(Boolean).join(' · '))+'</p><p style="white-space:pre-wrap">'+esc(r.note_text||'')+'</p></article>').join(''):'<p>No notes available.</p>';
        content.innerHTML='<div class="card" style="padding:22px"><button class="btn" type="button" data-view-back>← '+esc(titleFor(section))+'</button><h1 style="margin:18px 0 8px">'+esc(student.display_label||student.student_code||'Student')+'</h1><h2>'+esc(titleFor(section))+'</h2>'+details+'</div>';
@@ -4506,7 +4513,7 @@ document.addEventListener('DOMContentLoaded',function(){
   document.addEventListener('click',function(e){if(e.target.closest('#profileTabs [data-tab]')){const more=document.querySelector('#profileTabs details');if(more)more.open=false}});
 });
 </script>
-<script defer src="./student-profile-print.js?v=20261104-combined-v1"></script>
+<script defer src="./student-profile-print.js?v=20261209-behavior-rate-v1"></script>
 <script defer src="./compass-programs-print-report.js?v=20261104-combined-v1"></script>
 <script defer src="./compass-acquisition-report.js?v=20261109-master-v3"></script>
 <script defer src="./compass-graphs-print-report.js?v=20261104-behavior-definitions-v4"></script>
