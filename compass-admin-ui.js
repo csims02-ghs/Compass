@@ -34,9 +34,9 @@ const page=document.createElement("section");page.id="page-admin-users";page.cla
 '<p class="help">Only the platform owner can invite staff. Staff set their own password using their invitation email.</p>'+
 '<form id="adminForm"><label>Full name<input id="adminFullName" class="control" required minlength="2" maxlength="120"></label>'+
 '<label>Email address<input id="adminEmail" type="email" class="control" required></label>'+
-'<label>Role<select id="adminRole" class="control"><option value="rbt">RBT</option><option value="para">Paraprofessional</option><option value="teacher">Teacher</option><option value="bcba">BCBA</option></select></label>'+
+'<label>Role<select id="adminRole" class="control"><option value="view_only">View Only</option><option value="rbt" selected>RBT</option><option value="para">Paraprofessional</option><option value="teacher">Teacher</option><option value="bcba">BCBA</option></select></label>'+
 '<label>Student caseload</label><div class="student-choices" id="adminStudents">Loading students…</div>'+
-'<p class="help">Newly invited staff can access only students assigned here. You can adjust their caseload later.</p>'+
+'<p class="help">Newly invited staff can access only students assigned here. View Only permits read-only student profiles and IEP goals; programs, data entry, offline programs, notes, reports and administration are unavailable.</p>'+
 '<div class="button-row"><button class="btn primary" id="adminSubmit" type="submit">Add User &amp; Send Invitation</button><button class="btn" id="adminCancel" type="button" hidden>Cancel Edit</button></div>'+
 '<div id="adminMessage" role="status"></div></form></article>'+
 '<article class="card admin-panel"><div class="panel-head"><h2>Staff Accounts</h2><div class="button-row"><button class="btn primary small" id="adminAddUser" type="button">+ Add User</button><button class="btn small" id="adminRefresh" type="button">Refresh</button></div></div>'+
@@ -82,7 +82,7 @@ function renderStudents(){
 function renderStaff(){
  const n=el("adminStaff");if(!n)return;
  n.innerHTML=staff.length?staff.map(u=>
- '<div class="user-row"><div><strong>'+esc(u.full_name||u.email)+'</strong><small>'+esc(u.email)+' · '+esc(u.role.toUpperCase())+' · '+(u.active?"Active":"Disabled")+'</small><small>'+ (u.caseload_only?u.student_ids.length+" assigned student(s)":"Existing classroom-based staff") +'</small></div><div class="button-row">'+
+ '<div class="user-row"><div><strong>'+esc(u.full_name||u.email)+'</strong><small>'+esc(u.email)+' · '+esc(u.role==="view_only"?"VIEW ONLY":u.role.toUpperCase())+' · '+(u.active?"Active":"Disabled")+'</small><small>'+ (u.caseload_only?u.student_ids.length+" assigned student(s)":"Existing classroom-based staff") +'</small></div><div class="button-row">'+
  '<button class="btn small" data-edit-id="'+esc(u.id)+'">Edit</button><button class="btn small danger" data-delete-id="'+esc(u.id)+'">Delete</button>'+
  (u.caseload_only?'<button class="btn small" data-toggle-id="'+esc(u.id)+'">'+(u.active?"Disable":"Enable")+'</button>':"")+
  '</div></div>'
