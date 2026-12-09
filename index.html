@@ -2169,7 +2169,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
        content.innerHTML='<div class="card" style="padding:22px"><button class="btn" type="button" data-view-back>← '+esc(titleFor(section))+'</button><h1 style="margin:18px 0 8px">'+esc(student.display_label||student.student_code||'Student')+'</h1><h2>'+esc(titleFor(section))+'</h2>'+details+'</div>';
       }catch(e){if(request===viewerLoadSeq&&panel.isConnected)content.innerHTML='<div class="card" style="padding:22px"><button class="btn" data-view-back>← Back</button><p>Access could not be verified. Please retry.</p></div>'}
     }
-    panel.addEventListener('click',async e=>{const nav=e.target.closest('[data-view-page]'),student=e.target.closest('[data-view-student]'),tab=e.target.closest('[data-profile-tab]'),doc=e.target.closest('[data-vp-document]');if(nav){selectPage(nav.dataset.viewPage);return}if(student){void openRecord(student.dataset.viewStudent);return}if(tab){void showProfileTab(tab.dataset.profileTab);return}if(doc&&openProfileId&&allowed.has('notes')){const id=openProfileId;const win=window.open('','_blank');if(!win)return;try{win.opener=null;win.document.body.textContent='Loading document…';const r=await viewerRequest({action:'document',student_id:id,document_id:doc.dataset.vpDocument},previewId);if(!r.url||openProfileId!==id||!panel.isConnected){win.close();return}const url=new URL(r.url);if(url.origin!==new URL(cfg.SUPABASE_URL).origin)throw Error('Invalid document URL');win.location.replace(url.href)}catch(err){win.document.body.textContent='Document could not be opened.'}return}if(e.target.closest('[data-view-back]'))selectPage(current)});
+    panel.addEventListener('click',async e=>{const nav=e.target.closest('[data-view-page]'),student=e.target.closest('[data-view-student]'),tab=e.target.closest('[data-profile-tab]'),doc=e.target.closest('[data-vp-document]');if(nav){selectPage(nav.dataset.viewPage);return}if(student){void openRecord(student.dataset.viewStudent);return}if(tab){void showProfileTab(tab.dataset.profileTab);return}if(doc&&openProfileId&&allowed.has('notes')){const id=openProfileId;const win=window.open('','_blank');if(!win)return;try{win.opener=null;win.document.body.textContent='Loading document…';const r=await viewerRequest({action:'document',student_id:id,document_id:doc.dataset.vpDocument},previewId);if(!r.url||openProfileId!==id||!panel.isConnected||profileTab!=='notes'){win.close();return}const url=new URL(r.url);if(url.origin!==new URL(cfg.SUPABASE_URL).origin)throw Error('Invalid document URL');win.location.replace(url.href)}catch(err){win.document.body.textContent='Document could not be opened.'}return}if(e.target.closest('[data-view-back]'))selectPage(current)});
     selectPage(allowed.has('students')?'students':viewerNavItems.find(x=>allowed.has(x[0]))?.[0]||'students');
   }
   window.COMPASS_VIEW_AS=(id)=>showViewOnly(id);
@@ -4555,7 +4555,7 @@ $('printProfileBtn').addEventListener('click',async()=>{
 </script>
 <script src="./assigned-program-iep-links.js?v=1"></script>
 <script src="./progress-profile-live-v1.js?v=20261102-behavior-merged-v2"></script>
-<script src="./compass-admin-ui.js?v=20261209-student-picker-v5"></script>
+<script src="./compass-admin-ui.js?v=20261209-full-profile-v6"></script>
 <script>
 /* Native COMPASS sidebar: one scrolling menu with permanently visible Additional Tools button. */
 (function(){
