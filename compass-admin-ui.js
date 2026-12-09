@@ -5,7 +5,7 @@ if(!cfg||!window.supabase)return;
 const sb=window.COMPASS_SUPABASE_CLIENT||window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_PUBLISHABLE_KEY);
 const el=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let assigned=[],staff=[],students=[],editing=null,mounted=false;
+let assigned=[],staff=[],students=[],editing=null,mounted=false,listReady=false;
 const sectionOptions=[["students","Student Profiles"],["goals","IEP Goals"],["programs","Assigned program names and status (no opening/running)"],["notes","Session Notes"],["reports","IEP progress summary"]];
 const defaultSections=["students","goals"];
 const modeFor=u=>u.role!=="view_only"?"full":Array.isArray(u.viewer_sections)&&u.viewer_sections.length===1&&u.viewer_sections[0]==="reports"?"reports":"view";
@@ -38,6 +38,9 @@ const styles=document.createElement("style");styles.textContent=[
 "#page-admin-users .student-choices{max-height:260px;overflow:auto;border:1px solid #d5e1ec;border-radius:12px;padding:7px 12px;background:#f8fbff}",
 "#page-admin-users .student-choices label{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #e5edf4;font-weight:600}",
 "#page-admin-users .student-choices input{width:18px;height:18px;flex:none}",
+"#page-admin-users #adminStudents .student-select-row{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:10px 12px;margin:5px 0;border:1px solid #cbdceb;border-radius:8px;background:white;color:#153d65;text-align:left;cursor:pointer;pointer-events:auto!important;touch-action:manipulation;white-space:normal;font:inherit;box-sizing:border-box}",
+"#page-admin-users #adminStudents .student-select-row[aria-pressed=true]{background:#e8f2ff;border-color:#216ac5;color:#12477f}#page-admin-users .student-select-state{font-size:12px;font-weight:800;white-space:nowrap;flex:none}#page-admin-users .student-select-row:focus-visible{outline:3px solid #2477d7;outline-offset:2px}",
+
 "#page-admin-users .user-row{border-bottom:1px solid #dee8f4;padding:13px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}",
 "#page-admin-users .user-row small{display:block;color:#637d95;margin-top:4px}#page-admin-users .help{color:#647c96;font-size:13px;line-height:1.4}",
 "#page-admin-users #adminMessage{margin:12px 0;font-size:14px;min-height:23px;color:#52718b}",
@@ -68,16 +71,22 @@ el("adminRefresh").addEventListener("click",refresh);
 el("adminAddUser").addEventListener("click",()=>{if(el("adminSubmit").disabled)return;reset();message("");el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});el("adminFullName").focus({preventScroll:true});});
 el("adminForm").addEventListener("submit",submit);
 el("adminAccessMode").addEventListener("change",()=>{const u=staff.find(u=>u.id===editing);renderPermissions(u&&modeFor(u)==="view"?u.viewer_sections??defaultSections:defaultSections)});
-el("adminSelectAll").addEventListener("click",()=>{assigned=students.map(s=>s.id);renderStudents()});
-el("adminClearAll").addEventListener("click",()=>{assigned=[];renderStudents()});
+el("adminSelectAll").addEventListener("click",()=>{if(!listReady||el("adminSubmit").disabled)return;assigned=students.map(s=>String(s.id));renderStudents()});
+el("adminClearAll").addEventListener("click",()=>{if(!listReady||el("adminSubmit").disabled)return;assigned=[];renderStudents()});
 renderPermissions();
-el("adminStudents").addEventListener("change",()=>{assigned=[...el("adminStudents").querySelectorAll("input:checked")].map(n=>n.value);el("adminStudentCount").textContent=assigned.length+" selected"});
+el("adminStudents").addEventListener("click",event=>{
+ const row=event.target.closest("[data-admin-student-id]");
+ if(!row||!el("adminStudents").contains(row)||!listReady||el("adminSubmit").disabled)return;
+ event.preventDefault();event.stopPropagation();
+ toggleStudent(row.dataset.adminStudentId);
+ updateStudentRows();
+});
 el("adminStaff").addEventListener("click",async event=>{
  const edit=event.target.closest("[data-edit-id]"),toggle=event.target.closest("[data-toggle-id]"),remove=event.target.closest("[data-delete-id]"),preview=event.target.closest("[data-view-as-id]");
  if(el("adminSubmit").disabled)return;
  if(preview){try{await viewAs(preview.dataset.viewAsId)}catch(e){message(e.message,"error")}return}
  if(edit){const u=staff.find(s=>s.id===edit.dataset.editId);if(!u)return;
- editing=u.id;assigned=[...u.student_ids];
+ editing=u.id;assigned=Array.isArray(u.student_ids)?u.student_ids.map(String):[];
  el("adminFormHeading").textContent="Edit Staff Account";el("adminFullName").value=u.full_name||"";el("adminEmail").value=u.email||"";
  el("adminRole").querySelectorAll("[data-existing-role]").forEach(o=>o.remove());
  if(u.role!=="view_only"&&![...el("adminRole").options].some(o=>o.value===u.role)){const option=new Option(u.role,u.role);option.dataset.existingRole="true";el("adminRole").add(option)}
@@ -101,12 +110,27 @@ async function api(payload){
  if(data?.error)throw Error(data.error);
  return data;
 }
+function toggleStudent(id){
+ id=String(id);
+ if(!students.some(s=>String(s.id)===id))return;
+ assigned=assigned.includes(id)?assigned.filter(x=>x!==id):[...assigned,id];
+}
+function updateStudentRows(){
+ const n=el("adminStudents");if(!n)return;
+ for(const row of n.querySelectorAll("[data-admin-student-id]")){
+  const selected=assigned.includes(row.dataset.adminStudentId);
+  row.setAttribute("aria-pressed",String(selected));
+  row.querySelector(".student-select-state").textContent=selected?"✓ Selected":"+ Select";
+ }
+ el("adminStudentCount").textContent=assigned.length+" of "+students.length+" selected";
+}
 function renderStudents(){
  const n=el("adminStudents");if(!n)return;
+ if(!listReady){n.textContent="Student list unavailable. Click Refresh to retry.";el("adminStudentCount").textContent="";return}
  n.innerHTML=students.length?students.map(s=>
- '<label><input type="checkbox" value="'+esc(s.id)+'" '+(assigned.includes(s.id)?"checked":"")+'><span>'+esc(s.display_label||s.student_code||"Student")+' <small class="help">'+esc(s.grade_level||"")+'</small></span></label>'
-  ).join(""):"No students available.";
- el("adminStudentCount").textContent=assigned.length+" selected";
+ '<button type="button" class="student-select-row" data-admin-student-id="'+esc(s.id)+'" aria-pressed="false"><span><strong>'+esc(s.display_label||s.student_code||"Student")+'</strong><br><small class="help">'+esc(s.grade_level||"")+'</small></span><span class="student-select-state">+ Select</span></button>'
+ ).join(""):"No students available.";
+ updateStudentRows();
 }
 function renderStaff(){
  const n=el("adminStaff");if(!n)return;
@@ -117,14 +141,24 @@ function renderStaff(){
  '</div></div>'
  ).join(""):"No staff accounts yet.";
 }
-async function refresh(){try{const d=await api({action:"list"});staff=d.staff||[];students=d.students||[];renderStudents();renderStaff()}catch(e){message(e.message,"error")}}
+let refreshSeq=0;
+async function refresh(){
+ const seq=++refreshSeq;
+ try{
+  const d=await api({action:"list"});
+  if(seq!==refreshSeq)return;
+  if(!Array.isArray(d.staff)||!Array.isArray(d.students))throw Error("Staff or student list did not load.");
+  staff=d.staff;students=d.students;listReady=true;
+  renderStudents();renderStaff();
+ }catch(e){if(seq!==refreshSeq)return;listReady=false;renderStudents();message(e.message,"error")}
+}
 function reset(){
  editing=null;assigned=[];el("adminRole").querySelectorAll("[data-existing-role]").forEach(o=>o.remove());el("adminForm").reset();
  ["adminFullName","adminEmail","adminRole"].forEach(id=>el(id).disabled=false);
  el("adminFormHeading").textContent="Add User";el("adminSubmit").textContent="Add User & Send Invitation";el("adminCancel").hidden=true;el("adminPreview").hidden=true;renderStudents();renderPermissions();
 }
 async function submit(event){
- event.preventDefault();const target=staff.find(u=>u.id===editing),convert=!!(target&&!target.caseload_only);if(!chosenRole()){message("Choose a staff role for Full Access.","error");return}if(convert&&!confirm("Switch this account to individually selected student access ("+assigned.length+" students) and "+modeLabel(accessMode())+"? Existing classroom-wide access will be replaced by this caseload."))return;const btn=el("adminSubmit");btn.disabled=true;message(editing?"Saving staff account…":"Sending invitation…");
+ event.preventDefault();if(!listReady){message("Refresh the student list before saving.","error");return}const target=staff.find(u=>u.id===editing),convert=!!(target&&!target.caseload_only);if(!chosenRole()){message("Choose a staff role for Full Access.","error");return}if(convert&&!confirm("Switch this account to individually selected student access ("+assigned.length+" students) and "+modeLabel(accessMode())+"? Existing classroom-wide access will be replaced by this caseload."))return;const btn=el("adminSubmit");btn.disabled=true;message(editing?"Saving staff account…":"Sending invitation…");
  try{
  const response=editing?await api({action:"edit",user_id:editing,full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:chosenRole(),student_ids:assigned,viewer_sections:selectedSections(),confirm_caseload_conversion:convert}):
  await api({action:"invite",full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:chosenRole(),student_ids:assigned,viewer_sections:selectedSections()});
