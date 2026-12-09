@@ -16,9 +16,9 @@ const chosenRole=()=>accessMode()==="full"?el("adminRole").value:"view_only";
 function renderPermissions(values=defaultSections){
  const panel=el("adminPermissions"),target=staff.find(u=>u.id===editing),mode=accessMode(),viewer=mode==="view";
  panel.hidden=!viewer;
- el("adminRoleLabel").hidden=mode!=="full";
- el("adminRole").disabled=mode!=="full";
- el("adminRole").required=mode==="full";
+ el("adminRoleLabel").hidden=false;
+ el("adminRole").disabled=false;
+ el("adminRole").required=true;
  panel.innerHTML='<fieldset style="border:1px solid #d5e1ec;border-radius:12px;padding:12px;margin:10px 0"><legend>Website access</legend>'+sectionOptions.map(([key,label])=>'<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-view-section="'+key+'" '+(values.includes(key)?'checked':'')+'><span>'+esc(label)+'</span></label>').join('')+'<p class="help">Unchecked sections are blank. All enabled sections are read-only. Offline Programs, Admin, data entry and running programs remain blocked.</p></fieldset>';
  el("adminRoleHelp").textContent=mode==="full"?"Staff can use the regular COMPASS tools permitted by their staff role, for selected students. Full Access does not grant platform administration.":mode==="reports"?"Read-only student reports, IEP progress and behavior-rate summaries. Other sections, program execution and editing are blocked.":mode==="profile"?"Full student profile with all ten profile tabs available to view. Editing, program execution, offline programs and administration are blocked.":"Select exactly what this person can view.";
  if(target&&!target.caseload_only)el("adminRoleHelp").textContent+=" Saving switches classroom-based access to the individually selected students. This requires confirmation.";
@@ -91,7 +91,7 @@ el("adminStaff").addEventListener("click",async event=>{
  el("adminFormHeading").textContent="Edit Staff Account";el("adminFullName").value=u.full_name||"";el("adminEmail").value=u.email||"";
  el("adminRole").querySelectorAll("[data-existing-role]").forEach(o=>o.remove());
  if(u.role!=="view_only"&&![...el("adminRole").options].some(o=>o.value===u.role)){const option=new Option(u.role,u.role);option.dataset.existingRole="true";el("adminRole").add(option)}
- el("adminRole").value=u.role==="view_only"?"":u.role;
+ el("adminRole").value=u.role==="view_only"?(u.viewer_staff_role||""):u.role;
  el("adminAccessMode").value=modeFor(u);
  ["adminFullName","adminEmail"].forEach(id=>el(id).disabled=false);
  el("adminSubmit").textContent="Save Changes";el("adminCancel").hidden=false;el("adminPreview").hidden=false;renderStudents();renderPermissions(u.viewer_sections??defaultSections);el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});}
@@ -136,7 +136,7 @@ function renderStudents(){
 function renderStaff(){
  const n=el("adminStaff");if(!n)return;
  n.innerHTML=staff.length?staff.map(u=>
- '<div class="user-row"><div><strong>'+esc(u.full_name||u.email)+'</strong><small>'+esc(u.email)+' · '+esc(modeLabel(modeFor(u))+(u.role!=="view_only"?" · "+u.role.toUpperCase():""))+' · '+(u.active?"Active":"Disabled")+'</small><small>'+ (u.caseload_only?u.student_ids.length+" assigned student(s)":"Existing classroom-based staff") +'</small></div><div class="button-row">'+
+ '<div class="user-row"><div><strong>'+esc(u.full_name||u.email)+'</strong><small>'+esc(u.email)+' · '+esc(modeLabel(modeFor(u))+" · "+(u.role==="view_only"?(u.viewer_staff_role||"Role not selected"):u.role).toUpperCase())+' · '+(u.active?"Active":"Disabled")+'</small><small>'+ (u.caseload_only?u.student_ids.length+" assigned student(s)":"Existing classroom-based staff") +'</small></div><div class="button-row">'+
  '<button class="btn small" data-edit-id="'+esc(u.id)+'">Edit</button><button class="btn small" data-view-as-id="'+esc(u.id)+'">View As</button><button class="btn small danger" data-delete-id="'+esc(u.id)+'">Delete</button>'+
  (u.caseload_only?'<button class="btn small" data-toggle-id="'+esc(u.id)+'">'+(u.active?"Disable":"Enable")+'</button>':"")+
  '</div></div>'
@@ -159,10 +159,10 @@ function reset(){
  el("adminFormHeading").textContent="Add User";el("adminSubmit").textContent="Add User & Send Invitation";el("adminCancel").hidden=true;el("adminPreview").hidden=true;renderStudents();renderPermissions();
 }
 async function submit(event){
- event.preventDefault();if(!listReady){message("Refresh the student list before saving.","error");return}const target=staff.find(u=>u.id===editing),convert=!!(target&&!target.caseload_only);if(!chosenRole()){message("Choose a staff role for Full Access.","error");return}if(convert&&!confirm("Switch this account to individually selected student access ("+assigned.length+" students) and "+modeLabel(accessMode())+"? Existing classroom-wide access will be replaced by this caseload."))return;const btn=el("adminSubmit");btn.disabled=true;message(editing?"Saving staff account…":"Sending invitation…");
+ event.preventDefault();if(!listReady){message("Refresh the student list before saving.","error");return}const target=staff.find(u=>u.id===editing),convert=!!(target&&!target.caseload_only);if(!el("adminRole").value){message("Choose a staff role.","error");return}if(convert&&!confirm("Switch this account to individually selected student access ("+assigned.length+" students) and "+modeLabel(accessMode())+"? Existing classroom-wide access will be replaced by this caseload."))return;const btn=el("adminSubmit");btn.disabled=true;message(editing?"Saving staff account…":"Sending invitation…");
  try{
- const response=editing?await api({action:"edit",user_id:editing,full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:chosenRole(),student_ids:assigned,viewer_sections:selectedSections(),confirm_caseload_conversion:convert}):
- await api({action:"invite",full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:chosenRole(),student_ids:assigned,viewer_sections:selectedSections()});
+ const response=editing?await api({action:"edit",user_id:editing,full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:chosenRole(),staff_role:el("adminRole").value,student_ids:assigned,viewer_sections:selectedSections(),confirm_caseload_conversion:convert}):
+ await api({action:"invite",full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:chosenRole(),staff_role:el("adminRole").value,student_ids:assigned,viewer_sections:selectedSections()});
  reset();message(response.message||"Saved.","ok");await refresh();
  }catch(e){message(e.message,"error")}finally{btn.disabled=false}
 }
