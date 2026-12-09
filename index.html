@@ -2038,39 +2038,65 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function schoolForStudent(s){const classroom=state.classrooms.find(c=>c.id===s?.classroom_id);const school=classroom?state.schools.find(x=>x.id===classroom.school_id):null;return{classroom,school}}
   function accuracy(s){const all=Number(s?.trials_total||0),total=Math.max(0,all-Number(s?.no_response||0)),correct=Number(s?.targets_correct||0);if(total>0)return Math.round(correct/total*100);if(all>0)return null;const src=s?.source_record||{};if(Number.isFinite(Number(src.accuracy)))return Math.round(Number(src.accuracy));if(Number.isFinite(Number(src.percent)))return Math.round(Number(src.percent));return null}
   let viewerLoadSeq=0;
+  const viewerNavItems=[['students','Student Profiles'],['goals','IEP Goals'],['programs','Programs'],['offline','Offline Programs'],['notes','Session Notes'],['reports','Reports'],['admin','Admin']];
   function hideViewer(){const panel=$('compassViewOnly');if(panel){viewerLoadSeq++;panel.remove()}}
-  async function showViewOnly(){
+  async function viewerRequest(body,previewId){
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session?.access_token)throw Error('Sign in again.');
+    const {data,error}=await sb.functions.invoke('compass-viewer-data',{body:{...body,...(previewId?{preview_user_id:previewId}:{})},headers:{Authorization:'Bearer '+session.access_token}});
+    if(error||!data?.ok)throw Error(data?.error||'Unable to load permitted information.');
+    return data;
+  }
+  async function showViewOnly(previewId=null){
+    const preview=!!previewId;
+    if(preview&&state.profile?.role!=='platform_admin')return;
     hideViewer();
     const panel=document.createElement('section');panel.id='compassViewOnly';panel.style.cssText='min-height:100vh;background:#f5f8fc;color:#123758;padding:24px;box-sizing:border-box';
-    panel.innerHTML='<div style="max-width:1150px;margin:0 auto"><div class="card" style="padding:20px;margin-bottom:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1 style="margin:0">COMPASS</h1><p class="muted">Student Support · View Only</p></div><button class="btn" id="viewerSignOut" type="button">Sign Out</button></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px" id="viewerNav"><button class="btn primary" data-view-page="students">Student Profiles</button><button class="btn" data-view-page="programs">Programs</button><button class="btn" data-view-page="offline">Offline Programs</button><button class="btn" data-view-page="notes">Session Notes</button><button class="btn" data-view-page="reports">Reports</button><button class="btn" data-view-page="admin">Admin</button></div></div><div id="viewerContent"></div></div>';
-    $('landingScreen')?.classList.add('hidden');$('loginScreen').classList.add('hidden');$('app').classList.add('hidden');
-    document.body.appendChild(panel);document.body.dataset.compassPage='view-only';
+    panel.innerHTML='<div style="max-width:1150px;margin:0 auto">'+(preview?'<div style="background:#153d65;color:#fff;padding:12px 18px;border-radius:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><strong>View As · Administrator preview</strong><button class="btn" id="viewerExit" type="button">Exit View As</button></div>':'')+'<div class="card" style="padding:20px;margin-bottom:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1 style="margin:0">COMPASS</h1><p id="viewerIdentity" class="muted">Student Support · View Only</p></div>'+(preview?'':'<button class="btn" id="viewerSignOut" type="button">Sign Out</button>')+'</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px" id="viewerNav">'+viewerNavItems.map(([key,label])=>'<button class="btn" type="button" data-view-page="'+key+'">'+label+'</button>').join('')+'</div></div><div id="viewerContent" aria-live="polite">Loading account access…</div></div>';
+    $('landingScreen')?.classList.add('hidden');$('loginScreen').classList.add('hidden');$('app').classList.add('hidden');document.body.appendChild(panel);document.body.dataset.compassPage='view-only';
     const content=$('viewerContent'),seq=++viewerLoadSeq;
-    const students=await requiredRows('Assigned students',()=>sb.from('students').select('id,display_label,student_code,grade_level,status').order('display_label'));
-    if(seq!==viewerLoadSeq||!panel.isConnected||state.profile?.role!=='view_only')return;
-    const byId=new Map(students.map(s=>[s.id,s]));
-    function list(){
-      viewerLoadSeq++;
-      content.innerHTML='<div class="card" style="padding:22px"><h2>Assigned Student Profiles</h2><p class="muted">Read-only access. Only students assigned by your administrator are shown.</p>'+ (students.length?students.map(s=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #dce7f0;padding:16px 0"><div><strong>'+esc(s.display_label||s.student_code||'Student')+'</strong><div class="muted">'+esc([s.grade_level&&('Grade '+s.grade_level),s.student_code].filter(Boolean).join(' · '))+'</div></div><button class="btn primary" type="button" data-view-student="'+esc(s.id)+'">View Profile</button></div>').join(''):'<p>No students assigned.</p>')+'</div>';
+    const exit=()=>{hideViewer();showApp();showPage('admin-users');};
+    if(preview)$('viewerExit').onclick=exit;
+    else $('viewerSignOut').onclick=async()=>{try{const {error}=await sb.auth.signOut();if(error)throw error;hideViewer();showLanding()}catch(e){content.textContent='Sign out failed. Please try again.'}};
+    let overview;
+    try{overview=await viewerRequest({action:'overview'},previewId)}catch(e){if(panel.isConnected)content.textContent=e.message;return}
+    if(seq!==viewerLoadSeq||!panel.isConnected)return;
+    const account=overview.account||{},allowed=new Set(overview.sections||[]),students=overview.students||[],byId=new Map(students.map(s=>[s.id,s]));
+    $('viewerIdentity').textContent=(account.name||'Staff')+' · '+(overview.standard?'Standard role: '+String(account.role||'').toUpperCase():'View Only');
+    if(preview&&overview.standard){const note=document.createElement('p');note.className='muted';note.textContent='Standard-role preview: read-only overview of assigned students and modules, not a live staff session. Editing and program execution are disabled in preview.';panel.querySelector('#viewerNav').before(note)}
+    if(preview&&!account.caseload_only){const note=document.createElement('p');note.className='muted';note.textContent='This account uses classroom-based access; its complete classroom scope is not reproduced in this preview.';panel.querySelector('#viewerNav').before(note)}
+    if(!account.active){content.textContent='This account is disabled.';panel.querySelectorAll('[data-view-page]').forEach(x=>x.disabled=true);return}
+    let current='students';
+    const titleFor=key=>viewerNavItems.find(x=>x[0]===key)?.[1]||'Student Profiles';
+    const pct=x=>x==null?'Not recorded':esc(x)+'%';
+    function selectPage(key){
+      viewerLoadSeq++;current=key;panel.querySelectorAll('[data-view-page]').forEach(x=>x.classList.toggle('primary',x.dataset.viewPage===key));
+      if(!allowed.has(key)){content.replaceChildren();return}
+      content.innerHTML='<div class="card" style="padding:22px"><h2>'+esc(titleFor(key))+'</h2><p class="muted">Read-only · Assigned students only</p>'+(students.length?students.map(s=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #dce7f0;padding:16px 0"><div><strong>'+esc(s.display_label||s.student_code||'Student')+'</strong><div class="muted">'+esc([s.grade_level&&('Grade '+s.grade_level),s.student_code].filter(Boolean).join(' · '))+'</div></div><button class="btn primary" type="button" data-view-student="'+esc(s.id)+'">'+(key==='students'?'View Profile':'View')+'</button></div>').join(''):'<p>No assigned students available.</p>')+'</div>';
     }
-    async function profile(id){
-      const s=byId.get(id);if(!s)return;const request=++viewerLoadSeq;
-      content.innerHTML='<div class="card" style="padding:22px"><button class="btn" data-view-back>← Student Profiles</button><h2>Loading profile…</h2></div>';
+    async function openRecord(id){
+      const student=byId.get(id),section=current;if(!student||!allowed.has(section))return;
+      const request=++viewerLoadSeq;
+      content.innerHTML='<div class="card" style="padding:22px"><button class="btn" type="button" data-view-back>← Back</button><p>Loading…</p></div>';
       try{
-       const goals=await requiredRows('IEP goals',()=>sb.from('student_iep_goals').select('title,goal_area,description,current_percent,target_percent,status').eq('student_id',id).order('goal_area'));
+       const response=await viewerRequest({action:'section',section,student_id:id},previewId);
+       const records=response.records||[];
+       let goals=[];
+       if(section==='students'&&allowed.has('goals'))goals=(await viewerRequest({action:'section',section:'goals',student_id:id},previewId)).records||[];
        if(request!==viewerLoadSeq||!panel.isConnected)return;
-       content.innerHTML='<div class="card" style="padding:22px"><button class="btn" type="button" data-view-back>← Student Profiles</button><h1 style="margin:18px 0 8px">'+esc(s.display_label||s.student_code||'Student')+'</h1><p class="muted">'+esc([s.student_code,s.grade_level&&('Grade '+s.grade_level),s.status].filter(Boolean).join(' · '))+'</p><h2 style="margin-top:26px">IEP Goals</h2>'+ (goals.length?goals.map(g=>'<article style="padding:14px 0;border-bottom:1px solid #dce7f0"><strong>'+esc(g.title||'Goal')+'</strong><p class="muted">'+esc([g.goal_area,g.status].filter(Boolean).join(' · '))+'</p><p>'+esc(g.description||'')+'</p><p>Current: '+esc(g.current_percent==null?'Not recorded':g.current_percent+'%')+' · Target: '+esc(g.target_percent==null?'Not recorded':g.target_percent+'%')+'</p></article>').join(''):'<p>No goals available.</p>')+'</div>';
-      }catch(e){if(request===viewerLoadSeq&&panel.isConnected)content.innerHTML='<div class="card" style="padding:22px"><button class="btn" data-view-back>← Student Profiles</button><p>Student profile could not be loaded. Please retry.</p></div>'}
+       const goalRows=items=>items.length?items.map(g=>'<article style="padding:14px 0;border-bottom:1px solid #dce7f0"><strong>'+esc(g.title||'Goal')+'</strong><p class="muted">'+esc([g.goal_area,g.status].filter(Boolean).join(' · '))+'</p>'+(g.description?'<p>'+esc(g.description)+'</p>':'')+'<p>Current: '+pct(g.current_percent)+' · Target: '+pct(g.target_percent)+'</p></article>').join(''):'<p>No goals available.</p>';
+       let details='';
+       if(section==='students'){const s=records[0]||student;details='<p>'+esc([s.student_code,s.grade_level&&('Grade '+s.grade_level),s.status].filter(Boolean).join(' · '))+'</p>'+(allowed.has('goals')?'<h2>IEP Goals</h2>'+goalRows(goals):'')}
+       else if(section==='goals'||section==='reports')details=(section==='reports'?'<p class="muted">IEP goal progress summary</p>':'')+goalRows(records);
+       else if(section==='programs')details='<p class="muted">Assigned program names and status only. Programs cannot be opened or run.</p>'+(records.length?records.map(r=>'<article style="padding:14px 0;border-bottom:1px solid #dce7f0"><strong>'+esc(r.program_name)+'</strong><p>'+esc(r.status||'')+' · Goal: '+pct(r.goal_percentage)+'</p></article>').join(''):'<p>No assigned programs.</p>');
+       else if(section==='notes')details=records.length?records.map(r=>'<article style="padding:14px 0;border-bottom:1px solid #dce7f0"><strong>'+esc(r.title||'Session Note')+'</strong><p class="muted">'+esc([r.note_date,r.note_type].filter(Boolean).join(' · '))+'</p><p style="white-space:pre-wrap">'+esc(r.note_text||'')+'</p></article>').join(''):'<p>No notes available.</p>';
+       content.innerHTML='<div class="card" style="padding:22px"><button class="btn" type="button" data-view-back>← '+esc(titleFor(section))+'</button><h1 style="margin:18px 0 8px">'+esc(student.display_label||student.student_code||'Student')+'</h1><h2>'+esc(titleFor(section))+'</h2>'+details+'</div>';
+      }catch(e){if(request===viewerLoadSeq&&panel.isConnected)content.innerHTML='<div class="card" style="padding:22px"><button class="btn" data-view-back>← Back</button><p>Access could not be verified. Please retry.</p></div>'}
     }
-    panel.addEventListener('click',e=>{
-      const nav=e.target.closest('[data-view-page]'),student=e.target.closest('[data-view-student]');
-      if(nav){viewerLoadSeq++;panel.querySelectorAll('[data-view-page]').forEach(x=>x.classList.toggle('primary',x===nav));if(nav.dataset.viewPage==='students')list();else content.replaceChildren();return}
-      if(student){void profile(student.dataset.viewStudent);return}
-      if(e.target.closest('[data-view-back]'))list();
-    });
-    $('viewerSignOut').addEventListener('click',async()=>{try{const {error}=await sb.auth.signOut();if(error)throw error;hideViewer();showLanding()}catch(e){toast('Sign out failed. Please try again.','error')}});
-    list();
+    panel.addEventListener('click',e=>{const nav=e.target.closest('[data-view-page]'),student=e.target.closest('[data-view-student]');if(nav){selectPage(nav.dataset.viewPage);return}if(student){void openRecord(student.dataset.viewStudent);return}if(e.target.closest('[data-view-back]'))selectPage(current)});
+    selectPage(allowed.has('students')?'students':viewerNavItems.find(x=>allowed.has(x[0]))?.[0]||'students');
   }
+  window.COMPASS_VIEW_AS=(id)=>showViewOnly(id);
   function showLanding(){hideViewer();$('landingScreen')?.classList.remove('hidden');$('loginScreen').classList.add('hidden');$('app').classList.add('hidden');window.scrollTo({top:0})}
   function showLogin(msg=''){hideViewer();$('landingScreen')?.classList.add('hidden');$('loginScreen').classList.remove('hidden');$('app').classList.add('hidden');$('loginMessage').textContent=msg}
   function showApp(){$('landingScreen')?.classList.add('hidden');$('loginScreen').classList.add('hidden');$('app').classList.remove('hidden')}
@@ -4453,7 +4479,7 @@ $('printProfileBtn').addEventListener('click',async()=>{
 </script>
 <script src="./assigned-program-iep-links.js?v=1"></script>
 <script src="./progress-profile-live-v1.js?v=20261102-behavior-merged-v2"></script>
-<script src="./compass-admin-ui.js?v=20261209-view-only-v1"></script>
+<script src="./compass-admin-ui.js?v=20261209-section-permissions-v2"></script>
 <script>
 /* Native COMPASS sidebar: one scrolling menu with permanently visible Additional Tools button. */
 (function(){
