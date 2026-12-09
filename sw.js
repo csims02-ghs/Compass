@@ -1,5 +1,5 @@
 /* COMPASS service worker: online navigation is authoritative; caches are offline fallbacks only. */
-const CACHE='compass-shell-materials-v25-20261209-independent-role-v7';
+const CACHE='compass-shell-materials-v25-20261209-invitation-repair-v8';
 // Cache the canonical application and current program adapters; never prefetch archived loaders.
 const CORE=[
   "./",
@@ -27,7 +27,7 @@ const CORE=[
   "./compass-colors-v25.css?v=20261027-v5",
   "./compass-clothing-v25.js",
   "./compass-clothing-v25.css",
-  "./compass-admin-ui.js?v=20261209-independent-role-v7",
+  "./compass-admin-ui.js?v=20261209-invitation-repair-v8",
   "./assigned-program-iep-links.js?v=1",
   "./progress-profile-live-v1.js?v=8",
   "./session-notes-tabs.js?v=1",
