@@ -83,7 +83,7 @@
     const last=sessions.reduce((latest,s)=>sessionDate(s)>sessionDate(latest||{})?s:latest,null);
     const futureReviews=allGoals.map(g=>g.review_date).filter(Boolean).sort();
     const targetBehaviors=count(data.student?.selected_behaviors);
-    return {weeks,current,iep,accuracy,trend,groups,prompt,scored,assisted,lastSession:last?.session_date||null,activeCount:active.length,goalCount:allGoals.length,targetBehaviors,review:futureReviews[0]||null,mastered:Number.isFinite(Number(data.masteredCount))&&data.masteredCount!==null?Number(data.masteredCount):null,unmappedCount:current.filter(s=>!groupFor(byId.get(s.student_compass_program_id))).length};
+    return {weeks,current,iep,accuracy,trend,behaviorRate:r1,behaviorEvents:sum(current,'total_behaviors'),behaviorTrials:sum(current,'trials_total'),groups,prompt,scored,assisted,lastSession:last?.session_date||null,activeCount:active.length,goalCount:allGoals.length,targetBehaviors,review:futureReviews[0]||null,mastered:Number.isFinite(Number(data.masteredCount))&&data.masteredCount!==null?Number(data.masteredCount):null,unmappedCount:current.filter(s=>!groupFor(byId.get(s.student_compass_program_id))).length};
   }
   function render(data){
     if(!data||!data.student||!data.student.id)throw new Error('Student context required');
@@ -94,7 +94,7 @@
     const numeric=v=>Number.parseFloat(String(v));
     const cell=(label,v)=>'<div class="cell"><span>'+safe(label)+'</span><strong>'+value(v)+'</strong></div>';
     const domainMarkup=p.groups.map(row=>'<div class="domain-row"><span class="domain-name">'+safe(row.name)+'</span><div class="domain-bar"><span style="width:'+(row.score??0)+'%"></span></div><strong>'+showPct(row.score)+'</strong></div>').join('');
-    const behavior=p.trend===null?'—':(p.trend<0?'↓ ':p.trend>0?'↑ ':'→ ')+Math.abs(p.trend)+'%';
+    const behavior=p.behaviorRate===null?'—':p.behaviorRate.toFixed(2);
     const grade=student.grade_level?'Grade '+student.grade_level:'Grade unavailable';
     const meta=[grade,school,classroom].filter(Boolean).map(safe).join(' &nbsp; · &nbsp; ');
     const footer='Calculated from saved student-specific records. "—" means insufficient or unavailable data. Domain assignments may be provisional when programs lack an explicit reporting domain. Prompt % uses verified, scored target trials only; no inference is made from missing prompt levels.';
@@ -117,7 +117,7 @@
      '<section class="overview"><h2>Student Progress Overview</h2><div class="intro">Academic, behavioral and IEP performance at a glance</div><div class="kpis">'+
       tile('IEP Goal Progress',showPct(p.iep),'',true)+
       tile('Program Accuracy',showPct(p.accuracy),'',true)+
-      tile('Behavior Trend',behavior,p.trend===null?'Insufficient comparable data':'Compared with previous '+p.weeks+' weeks')+
+      tile('Behavior Rate / Trial',behavior,p.behaviorRate===null?'No scored trials':p.behaviorEvents+' recorded events / '+p.behaviorTrials+' trials'+(p.trend===null?'':' · '+(p.trend>0?'+':'')+p.trend+'% vs prior period'))+
      '</div></section>'+
      '<section class="domains"><div class="domains-head"><h2>Progress by Domain</h2><small>8 focused domains</small></div><div class="columns"><span>Domain</span><span>Recorded accuracy</span><span>Score</span></div>'+domainMarkup+'</section>'+
      '<section class="bottom"><div class="stat"><small>Targets Mastered</small><strong>'+ (p.mastered===null?'—':p.mastered)+'</strong><em>Saved mastered-target statuses</em></div><div class="stat"><small>Prompt %</small><strong>'+showPct(p.prompt)+'</strong><em>'+(p.prompt===null?'Insufficient verified prompt data':p.assisted+' prompted / '+p.scored+' target trials')+'</em></div></section>'+
