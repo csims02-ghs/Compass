@@ -13,7 +13,7 @@ function renderPermissions(values=defaultSections){
  panel.hidden=!viewer;
  panel.innerHTML='<fieldset style="border:1px solid #d5e1ec;border-radius:12px;padding:12px;margin:10px 0"><legend>Website access</legend>'+sectionOptions.map(([key,label])=>'<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-view-section="'+key+'" '+(values.includes(key)?'checked':'')+'><span>'+esc(label)+'</span></label>').join('')+'<p class="help">Unchecked sections are blank. All enabled sections are read-only. Offline Programs, Admin, data entry and running programs remain blocked.</p></fieldset>';
  el("adminRoleHelp").textContent=viewer?"Select exactly what this person can view.":"This role uses standard staff access. Choose View Only to customize read-only sections.";
- if(target&&!target.caseload_only)el("adminRoleHelp").textContent+=" Classroom-based staff retain their existing scope.";
+ if(target&&!target.caseload_only)el("adminRoleHelp").textContent+=viewer?" Saving converts this classroom-based account to access only the students selected below. Returning to a standard role later retains that selected caseload.":" Classroom-based staff retain their existing scope unless converted to View Only.";
 }
 function selectedSections(){return el("adminRole").value==="view_only"?[...el("adminPermissions").querySelectorAll("[data-view-section]:checked")].map(n=>n.dataset.viewSection):null}
 async function viewAs(id){if(typeof window.COMPASS_VIEW_AS!=="function"){message("Reload COMPASS to activate View As.","error");return}await window.COMPASS_VIEW_AS(id)}
@@ -49,17 +49,17 @@ const page=document.createElement("section");page.id="page-admin-users";page.cla
 '<p class="help" id="adminRoleHelp"></p><div id="adminPermissions" hidden></div>'+
 '<label>Student caseload</label><div class="student-choices" id="adminStudents">Loading students…</div>'+
 '<p class="help">Newly invited staff can access only students assigned here. View Only permits read-only student profiles and IEP goals; programs, data entry, offline programs, notes, reports and administration are unavailable.</p>'+
-'<div class="button-row"><button class="btn primary" id="adminSubmit" type="submit">Add User &amp; Send Invitation</button><button class="btn" id="adminCancel" type="button" hidden>Cancel Edit</button></div>'+
+'<div class="button-row"><button class="btn primary" id="adminSubmit" type="submit">Add User &amp; Send Invitation</button><button class="btn" id="adminPreview" type="button" hidden>View As (saved access)</button><button class="btn" id="adminCancel" type="button" hidden>Cancel Edit</button></div>'+
 '<div id="adminMessage" role="status"></div></form></article>'+
 '<article class="card admin-panel"><div class="panel-head"><h2>Staff Accounts</h2><div class="button-row"><button class="btn primary small" id="adminAddUser" type="button">+ Add User</button><button class="btn small" id="adminRefresh" type="button">Refresh</button></div></div>'+
 '<div id="adminStaff">Loading staff…</div></article></div></div>';
 main.appendChild(page);
 button.addEventListener("click",()=>{extraOpen();refresh()});
-el("adminCancel").addEventListener("click",reset);
+el("adminCancel").addEventListener("click",reset);el("adminPreview").addEventListener("click",()=>{if(editing)void viewAs(editing)});
 el("adminRefresh").addEventListener("click",refresh);
 el("adminAddUser").addEventListener("click",()=>{if(el("adminSubmit").disabled)return;reset();message("");el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});el("adminFullName").focus({preventScroll:true});});
 el("adminForm").addEventListener("submit",submit);
-el("adminRole").addEventListener("change",()=>renderPermissions(staff.find(u=>u.id===editing)?.viewer_sections??defaultSections));
+el("adminRole").addEventListener("change",()=>{renderPermissions(staff.find(u=>u.id===editing)?.viewer_sections??defaultSections);renderStudents()});
 renderPermissions();
 el("adminStudents").addEventListener("change",()=>{assigned=[...el("adminStudents").querySelectorAll("input:checked")].map(n=>n.value)});
 el("adminStaff").addEventListener("click",async event=>{
@@ -69,8 +69,8 @@ el("adminStaff").addEventListener("click",async event=>{
  if(edit){const u=staff.find(s=>s.id===edit.dataset.editId);if(!u)return;
  editing=u.id;assigned=[...u.student_ids];
  el("adminFormHeading").textContent="Edit Staff Account";el("adminFullName").value=u.full_name||"";el("adminEmail").value=u.email||"";if(![...el("adminRole").options].some(o=>o.value===u.role)){const option=new Option(u.role,u.role);option.dataset.existingRole="true";el("adminRole").add(option)}el("adminRole").value=u.role;
- ["adminFullName","adminEmail"].forEach(id=>el(id).disabled=false);el("adminRole").disabled=!u.caseload_only;el("adminStudents").querySelectorAll("input").forEach(n=>n.disabled=!u.caseload_only);
- el("adminSubmit").textContent="Save Changes";el("adminCancel").hidden=false;renderStudents();renderPermissions(u.viewer_sections??defaultSections);el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});}
+ ["adminFullName","adminEmail"].forEach(id=>el(id).disabled=false);el("adminRole").disabled=false;[...el("adminRole").options].forEach(o=>o.disabled=!u.caseload_only&&o.value!==u.role&&o.value!=="view_only");
+ el("adminSubmit").textContent="Save Changes";el("adminCancel").hidden=false;el("adminPreview").hidden=false;renderStudents();renderPermissions(u.viewer_sections??defaultSections);el("adminFormHeading").scrollIntoView({behavior:"smooth",block:"start"});}
  if(remove){const u=staff.find(s=>s.id===remove.dataset.deleteId);if(!u)return;
  if(!confirm("Delete staff account for "+(u.full_name||u.email)+"? Their login will be blocked and the account removed from this list. Existing student records will be preserved."))return;
  remove.disabled=true;try{const r=await api({action:"delete",user_id:u.id,confirm_delete:true});if(editing===u.id)reset();message(r.message,"ok");await refresh()}catch(e){message(e.message,"error")}finally{remove.disabled=false}return;}
@@ -92,7 +92,7 @@ function renderStudents(){
  n.innerHTML=students.length?students.map(s=>
  '<label><input type="checkbox" value="'+esc(s.id)+'" '+(assigned.includes(s.id)?"checked":"")+'><span>'+esc(s.display_label||s.student_code||"Student")+' <small class="help">'+esc(s.grade_level||"")+'</small></span></label>'
   ).join(""):"No students available.";
- const target=staff.find(u=>u.id===editing);if(target&&!target.caseload_only)n.querySelectorAll("input").forEach(i=>i.disabled=true);
+ const target=staff.find(u=>u.id===editing);if(target&&!target.caseload_only&&el("adminRole").value!=="view_only")n.querySelectorAll("input").forEach(i=>i.disabled=true);
 }
 function renderStaff(){
  const n=el("adminStaff");if(!n)return;
@@ -105,14 +105,14 @@ function renderStaff(){
 }
 async function refresh(){try{const d=await api({action:"list"});staff=d.staff||[];students=d.students||[];renderStudents();renderStaff()}catch(e){message(e.message,"error")}}
 function reset(){
- editing=null;assigned=[];el("adminRole").querySelectorAll("[data-existing-role]").forEach(o=>o.remove());el("adminForm").reset();
+ editing=null;assigned=[];el("adminRole").querySelectorAll("[data-existing-role]").forEach(o=>o.remove());el("adminForm").reset();[...el("adminRole").options].forEach(o=>o.disabled=false);
  ["adminFullName","adminEmail","adminRole"].forEach(id=>el(id).disabled=false);
- el("adminFormHeading").textContent="Add User";el("adminSubmit").textContent="Add User & Send Invitation";el("adminCancel").hidden=true;renderStudents();renderPermissions();
+ el("adminFormHeading").textContent="Add User";el("adminSubmit").textContent="Add User & Send Invitation";el("adminCancel").hidden=true;el("adminPreview").hidden=true;renderStudents();renderPermissions();
 }
 async function submit(event){
- event.preventDefault();const btn=el("adminSubmit");btn.disabled=true;message(editing?"Saving staff account…":"Sending invitation…");
+ event.preventDefault();const target=staff.find(u=>u.id===editing),convert=!!(target&&!target.caseload_only&&el("adminRole").value==="view_only");if(convert&&!confirm("Convert this account to View Only? It will lose classroom-wide access and will see only the "+assigned.length+" individually selected student(s). Changing back to a standard role later retains that selected caseload."))return;const btn=el("adminSubmit");btn.disabled=true;message(editing?"Saving staff account…":"Sending invitation…");
  try{
- const response=editing?await api({action:"edit",user_id:editing,full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:el("adminRole").value,student_ids:assigned,viewer_sections:selectedSections()}):
+ const response=editing?await api({action:"edit",user_id:editing,full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:el("adminRole").value,student_ids:assigned,viewer_sections:selectedSections(),confirm_caseload_conversion:convert}):
  await api({action:"invite",full_name:el("adminFullName").value.trim(),email:el("adminEmail").value.trim(),role:el("adminRole").value,student_ids:assigned,viewer_sections:selectedSections()});
  reset();message(response.message||"Saved.","ok");await refresh();
  }catch(e){message(e.message,"error")}finally{btn.disabled=false}
