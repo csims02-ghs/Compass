@@ -20,7 +20,7 @@ function quick(label){
  return str(row?.querySelector('strong')?.textContent);
 }
 function sessionBehaviors(s){
- let n=Number.isFinite(Number(s.total_behaviors))?num(s.total_behaviors):counts(s.behavior_counts);
+ let n=s.total_behaviors!=null&&Number.isFinite(Number(s.total_behaviors))?num(s.total_behaviors):counts(s.behavior_counts);
  const source=s.source_record&&typeof s.source_record==='object'?s.source_record:{};
  if(source.behavior_review_user_attested_verified===true)n+=counts(source.estimated_behavior_counts_unverified);
  return n;
@@ -31,14 +31,14 @@ function trialSteps(m){
  return valid.includes(m.response)?[m.response]:[];
 }
 function derive(data){
- const start=since(data.now),end=iso(data.now),sId=String(data.studentId);
+ const end=iso(data.now),sId=String(data.studentId);
  const assignments=(data.programs||[]).filter(p=>p.assignment?.student_id===sId&&p.assignment.status!=='archived').sort((a,b)=>(num(a.assignment.display_order)-num(b.assignment.display_order))||String(a.assignment.id).localeCompare(String(b.assignment.id)));
  const goals=(data.goals||[]).filter(g=>g.student_id===sId);
  const goalMap=new Map(goals.map(g=>[String(g.id),g]));
  const linkMap=new Map();
  for(const l of data.goalLinks||[]){const g=goalMap.get(String(l.goal_id)),id=String(l.student_compass_program_id);if(!g)continue;if(!linkMap.has(id))linkMap.set(id,[]);if(!linkMap.get(id).some(x=>x.id===g.id))linkMap.get(id).push(g)}
- const sessions=(data.sessions||[]).filter(s=>!s.deleted_at&&iso(s.session_date||s.created_at)>=start&&iso(s.session_date||s.created_at)<=end);
- const manuals=(data.manualTrials||[]).filter(m=>!m.deleted_at&&iso(m.event_date)>=start&&iso(m.event_date)<=end);
+ const sessions=(data.sessions||[]).filter(s=>!s.deleted_at&&iso(s.session_date||s.created_at)&&iso(s.session_date||s.created_at)<=end);
+ const manuals=(data.manualTrials||[]).filter(m=>!m.deleted_at&&(!m.student_id||String(m.student_id)===sId)&&iso(m.event_date)&&iso(m.event_date)<=end);
  const rows=assignments.map((p,i)=>{
   const a=p.assignment,d=p.definition||{},cfg=d.program_config&&typeof d.program_config==='object'?d.program_config:{},id=String(a.id);
   const ss=sessions.filter(s=>String(s.student_compass_program_id)===id),mm=manuals.filter(m=>String(m.student_compass_program_id)===id);
@@ -52,7 +52,7 @@ function derive(data){
   const iep=linked.length?linked.map(g=>'Goal '+(g.annual_goal_number==null?'—':Number(g.annual_goal_number))+' – '+str(g.title||g.goal_area||'IEP Goal')).join(' | '):'—';
   const status=String(a.status||'').toLowerCase(),phase=String(a.instance_config?.acquisition_status||a.instance_config?.program_phase||'').toLowerCase();
   const display=status==='mastered'?'Mastered':status==='hold'?'On Hold':/maintenance/.test(phase)?'Maintenance':status==='active'?'In Progress':status||'—';
-  return {n:i+1,name:str(d.program_name||a.program_name||'Program'),domain:str(cfg.skill_type||cfg.primary_domain||cfg.program_type||d.runner_key||'General').replace(/\bcompass[-_\s]+/gi,'').replace(/[_-]/g,' '),iep,behavior:rate==null?'—':String(rate),accuracy:total?Math.round(correct/total*100)+'%':'—',status:display};
+  return {n:i+1,name:str(d.program_name||a.program_name||'Program'),domain:str(cfg.skill_type||cfg.primary_domain||cfg.program_type||d.runner_key||'General').replace(/\bcompass[-_\s]+/gi,'').replace(/[_-]/g,' '),iep,behavior:rate==null?'—':rate.toFixed(1),accuracy:total?Math.round(correct/total*100)+'%':'—',status:display};
  });
  return {rows,active:assignments.filter(p=>p.assignment.status==='active').length,goals:goals.filter(g=>g.status==='active').length};
 }
@@ -65,7 +65,7 @@ function render(data){
  const rows=d.rows.length?d.rows.map(r=>'<tr><td>'+r.n+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.domain)+'</td><td>'+esc(r.iep)+'</td><td>'+esc(r.behavior)+'</td><td>'+esc(r.accuracy)+'</td><td>'+esc(r.status)+'</td></tr>').join('')
    :'<tr><td colspan="7">No programs assigned.</td></tr>';
  const paper='<main class="sheet">'+
-  '<header class="head"><div><div class="brand">STUDENT REPORT</div><div class="subbrand">STUDENT SUPPORT</div></div><div class="report"><h1>Student Progress Report</h1><small>Last 4 weeks &nbsp; · &nbsp; '+date(data.now)+'</small></div></header>'+
+  '<header class="head"><div><div class="brand">STUDENT REPORT</div><div class="subbrand">STUDENT SUPPORT</div></div><div class="report"><h1>Student Progress Report</h1><small>All saved program history &nbsp; · &nbsp; '+date(data.now)+'</small></div></header>'+
   '<section class="student"><strong>'+esc(who.name||'Student')+' &nbsp; | &nbsp; ID '+esc(who.code||'—')+'</strong><small>'+meta+'</small></section>'+
   '<div class="snap-title">Student Support Snapshot</div><section class="snap">'+
   tile('Primary Service',snap.primaryService||'None entered')+
@@ -73,28 +73,44 @@ function render(data){
   tile('Target Behaviors',String(snap.behaviorCount??0)+' selected')+
   tile('Last Session',snap.lastSession||'—')+tile('Data Review',snap.dataReview||'—')+'</section>'+
   '<div class="section"><h2>Assigned Programs</h2><small>'+d.rows.length+' programs shown</small></div>'+
-  '<p class="note">Program progress and linked IEP goals &nbsp;·&nbsp; Behavior rate shown as number per session</p>'+
+  '<p class="note">Program progress and linked IEP goals &nbsp;·&nbsp; Behavior rate shown as incidents per session or manual observation day</p>'+
   '<table>'+heading+'<tbody>'+rows+'</tbody></table>'+
-  '<footer class="foot"><span>Based on saved student-specific records (last 4 weeks). Behavior Rate = incidents per recorded session or manual observation day. “—” means insufficient data.'+(data.manualReadError?' Some manual data could not be loaded.':'')+'</span></footer></main>';
+  '<footer class="foot"><span>Based on all saved records for the displayed program assignments through the report date. Behavior Rate = incidents per recorded session or manual-only observation day. 0.0 means zero counted incidents; “—” means no eligible observation history.'+(data.manualReadError?' Some manual data could not be loaded.':'')+'</span></footer></main>';
  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>'+esc(who.name||'Student')+' - Programs Report</title><style>'+STYLE+'</style></head><body>'+
   '<div class="controls"><span>Student Support · Programs report · '+d.rows.length+' programs</span><button type="button" onclick="window.print()">Print / Save as PDF</button></div>'+
   paper+'</body></html>';
 }
-async function manualRecords(sid,start){
+async function manualRecords(sid){
  const api=w.COMPASS_MANUAL_BRIDGE;if(!api?.query)throw Error('Manual data source unavailable');
  let output=[];
  for(let offset=0;offset<20000;offset+=500){
   const r=await api.query('compass_manual_trial_entries')
    .select('id,student_id,student_compass_program_id,event_date,trial_type,response,behavior_counts,chain_steps,deleted_at')
-   .eq('student_id',sid).is('deleted_at',null).gte('event_date',start).order('event_date',{ascending:true}).range(offset,offset+499);
+   .eq('student_id',sid).is('deleted_at',null).order('event_date',{ascending:true}).order('id').range(offset,offset+499);
   if(r.error)throw r.error;const rows=Array.isArray(r.data)?r.data:[];output.push(...rows);if(rows.length<500)return output;
  }
  throw Error('Manual report limit exceeded');
 }
-function payload(snap,manual,error){
+async function freshSessions(snap){
+ const api=w.COMPASS_MANUAL_BRIDGE;
+ if(!api?.query)throw Error('Session data source unavailable');
+ const ids=(snap.programs||[]).filter(p=>String(p.assignment?.student_id)===String(snap.studentId)).map(p=>p.assignment.id);
+ if(!ids.length)return [];
+ const output=[];
+ for(let i=0;i<ids.length;i+=100){
+  const chunk=ids.slice(i,i+100);
+  for(let offset=0;;offset+=500){
+   const r=await api.query('compass_program_sessions').select('id,student_compass_program_id,session_date,created_at,trials_total,targets_correct,total_behaviors,behavior_counts,source_record,deleted_at').in('student_compass_program_id',chunk).is('deleted_at',null).order('id').range(offset,offset+499);
+   if(r.error||!Array.isArray(r.data))throw Error('Session history could not be loaded.');
+   output.push(...r.data);if(r.data.length<500)break;
+  }
+ }
+ return output;
+}
+function payload(snap,manual,error,savedSessions){
  const ctx=w.COMPASS_MANUAL_BRIDGE?.context?.();
  if(ctx?.currentStudentId&&String(ctx.currentStudentId)!==String(snap.studentId))throw Error('Selected student changed');
- const sessions=(snap.sessions||[]).filter(s=>!s.deleted_at);
+ const sessions=(savedSessions||snap.sessions||[]).filter(s=>!s.deleted_at);
  const last=sessions.slice().sort((a,b)=>iso(b.session_date||b.created_at).localeCompare(iso(a.session_date||a.created_at)))[0];
  const goals=(snap.goals||[]).filter(g=>String(g.student_id)===String(snap.studentId));
  const review=goals.map(g=>g.review_date).filter(Boolean).sort()[0];
@@ -121,11 +137,12 @@ async function openReport(){
  win.document.open();win.document.write('<!doctype html><html><body style="font:14px Arial;padding:30px">Preparing Programs report…</body></html>');win.document.close();
  try{
   let manual=[],error=false;
-  try{manual=await manualRecords(snap.studentId,since(new Date()))}
+  try{manual=await manualRecords(snap.studentId)}
   catch(e){console.warn('Manual records unavailable for Programs print',e);error=true;
-    if(snap.manualTrialsLoaded&&Array.isArray(snap.manualTrials)){manual=snap.manualTrials;error=false}}
+    if(snap.manualTrialsLoaded&&Array.isArray(snap.manualTrials)){manual=snap.manualTrials}}
+  const savedSessions=await freshSessions(snap);
   if(win.closed)return;
-  const html=render(payload(snap,manual,error));
+  const html=render(payload(snap,manual,error,savedSessions));
   win.document.open();win.document.write(html);win.document.close();win.focus();
   setTimeout(()=>{if(!win.closed)try{win.print()}catch(e){}},200);
  }catch(e){console.error('COMPASS Programs print failed',e);if(!win.closed){win.document.open();win.document.write('<html><body style="font:14px Arial;padding:30px">Unable to prepare the Programs report. Please reopen the student profile.</body></html>');win.document.close()}}
@@ -141,13 +158,14 @@ async function prepareCombinedReport(expectedStudentId){
  if(root?.classList.contains('compass-profile-loading')||root?.getAttribute('aria-busy')==='true')
   throw Error('The selected student profile has not finished loading.');
  let manual=[],error=false;
- try{manual=await manualRecords(snap.studentId,since(new Date()))}
+ try{manual=await manualRecords(snap.studentId)}
  catch(e){console.warn('Manual data unavailable for combined report',e);error=true;
-  if(snap.manualTrialsLoaded&&Array.isArray(snap.manualTrials)){manual=snap.manualTrials;error=false}}
+  if(snap.manualTrialsLoaded&&Array.isArray(snap.manualTrials)){manual=snap.manualTrials}}
+ const savedSessions=await freshSessions(snap);
  const current=w.__compassProgressSnapshot;
  if(!current||String(current.studentId)!==String(expectedStudentId)||String(w.COMPASS_MANUAL_BRIDGE?.context?.()?.currentStudentId)!==String(expectedStudentId))
   throw Error('The selected student changed while preparing the report.');
- return payload(current,manual,error);
+ return payload(current,manual,error,savedSessions);
 }
 w.CompassProgramsPrintReport={derive,render,openReport,prepareCombinedReport};
 })(window);
