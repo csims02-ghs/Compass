@@ -8,8 +8,9 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let assigned=[],staff=[],students=[],editing=null,mounted=false,listReady=false;
 const sectionOptions=[["students","Student Profiles"],["goals","IEP Goals"],["programs","Assigned program names and status (no opening/running)"],["notes","Session Notes"],["reports","IEP progress summary"]];
 const defaultSections=["students","goals"];
-const modeFor=u=>u.role!=="view_only"?"full":Array.isArray(u.viewer_sections)&&u.viewer_sections.length===1&&u.viewer_sections[0]==="reports"?"reports":"view";
-const modeLabel=m=>m==="full"?"Full Access":m==="reports"?"Report View Only":"View Only";
+const fullProfileSections=["students","goals","programs","notes","reports"];
+const modeFor=u=>u.role!=="view_only"?"full":Array.isArray(u.viewer_sections)&&u.viewer_sections.length===1&&u.viewer_sections[0]==="reports"?"reports":Array.isArray(u.viewer_sections)&&fullProfileSections.every(x=>u.viewer_sections.includes(x))?"profile":"view";
+const modeLabel=m=>m==="full"?"Full Access":m==="reports"?"Report View Only":m==="profile"?"View Only":"Custom View Only";
 const accessMode=()=>el("adminAccessMode").value;
 const chosenRole=()=>accessMode()==="full"?el("adminRole").value:"view_only";
 function renderPermissions(values=defaultSections){
@@ -19,10 +20,10 @@ function renderPermissions(values=defaultSections){
  el("adminRole").disabled=mode!=="full";
  el("adminRole").required=mode==="full";
  panel.innerHTML='<fieldset style="border:1px solid #d5e1ec;border-radius:12px;padding:12px;margin:10px 0"><legend>Website access</legend>'+sectionOptions.map(([key,label])=>'<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-view-section="'+key+'" '+(values.includes(key)?'checked':'')+'><span>'+esc(label)+'</span></label>').join('')+'<p class="help">Unchecked sections are blank. All enabled sections are read-only. Offline Programs, Admin, data entry and running programs remain blocked.</p></fieldset>';
- el("adminRoleHelp").textContent=mode==="full"?"Staff can use the regular COMPASS tools permitted by their staff role, for selected students. Full Access does not grant platform administration.":mode==="reports"?"Read-only student reports, IEP progress and behavior-rate summaries. Other sections, program execution and editing are blocked.":"Select exactly what this person can view.";
+ el("adminRoleHelp").textContent=mode==="full"?"Staff can use the regular COMPASS tools permitted by their staff role, for selected students. Full Access does not grant platform administration.":mode==="reports"?"Read-only student reports, IEP progress and behavior-rate summaries. Other sections, program execution and editing are blocked.":mode==="profile"?"Full student profile with all ten profile tabs available to view. Editing, program execution, offline programs and administration are blocked.":"Select exactly what this person can view.";
  if(target&&!target.caseload_only)el("adminRoleHelp").textContent+=" Saving switches classroom-based access to the individually selected students. This requires confirmation.";
 }
-function selectedSections(){return accessMode()==="reports"?["reports"]:accessMode()==="view"?[...el("adminPermissions").querySelectorAll("[data-view-section]:checked")].map(n=>n.dataset.viewSection):null}
+function selectedSections(){return accessMode()==="profile"?fullProfileSections.slice():accessMode()==="reports"?["reports"]:accessMode()==="view"?[...el("adminPermissions").querySelectorAll("[data-view-section]:checked")].map(n=>n.dataset.viewSection):null}
 async function viewAs(id){if(typeof window.COMPASS_VIEW_AS!=="function"){message("Reload COMPASS to activate View As.","error");return}await window.COMPASS_VIEW_AS(id)}
 function extraOpen(){const items=el("compassAdditionalNav"),toggle=el("compassAdditionalToggle");if(items)items.hidden=false;if(toggle)toggle.setAttribute("aria-expanded","true")}
 function setup(){
@@ -55,7 +56,7 @@ const page=document.createElement("section");page.id="page-admin-users";page.cla
 '<p class="help">Only the platform owner can invite staff. Staff set their own password using their invitation email.</p>'+
 '<form id="adminForm"><label>Full name<input id="adminFullName" class="control" required minlength="2" maxlength="120"></label>'+
 '<label>Email address<input id="adminEmail" type="email" class="control" required></label>'+
-'<label>Access mode<select id="adminAccessMode" class="control"><option value="full" selected>Full Access</option><option value="reports">Report View Only</option><option value="view">View Only (custom)</option></select></label>'+
+'<label>Access mode<select id="adminAccessMode" class="control"><option value="full" selected>Full Access</option><option value="profile">View Only — Full Student Profile</option><option value="reports">Report View Only</option><option value="view">View Only (custom)</option></select></label>'+
 '<label id="adminRoleLabel">Staff role<select id="adminRole" class="control" required><option value="" disabled>Select staff role</option><option value="rbt" selected>RBT</option><option value="para">Paraprofessional</option><option value="teacher">Teacher</option><option value="bcba">BCBA</option></select></label>'+
 '<p class="help" id="adminRoleHelp"></p><div id="adminPermissions" hidden></div>'+
 '<label>Students this user can access</label><div class="button-row" style="margin-bottom:7px"><button class="btn small" type="button" id="adminSelectAll">Select All</button><button class="btn small" type="button" id="adminClearAll">Clear All</button><small id="adminStudentCount"></small></div><div class="student-choices" id="adminStudents">Loading students…</div>'+
