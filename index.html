@@ -2064,18 +2064,87 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const account=overview.account||{},allowed=new Set(overview.sections||[]),students=overview.students||[],byId=new Map(students.map(s=>[s.id,s]));
     $('viewerIdentity').textContent=(account.name||'Staff')+' · '+(overview.standard?'Standard role: '+String(account.role||'').toUpperCase():'View Only');
     if(preview&&overview.standard){const note=document.createElement('p');note.className='muted';note.textContent='Standard-role preview: read-only overview of assigned students and modules, not a live staff session. Editing and program execution are disabled in preview.';panel.querySelector('#viewerNav').before(note)}
-    if(preview&&!account.caseload_only){const note=document.createElement('p');note.className='muted';note.textContent='This account uses classroom-based access; its complete classroom scope is not reproduced in this preview.';panel.querySelector('#viewerNav').before(note)}
+    if(preview&&!account.caseload_only){const note=document.createElement('p');note.className='muted';note.textContent='Classroom-based student scope.';panel.querySelector('#viewerNav').before(note)}
     if(!account.active){content.textContent='This account is disabled.';panel.querySelectorAll('[data-view-page]').forEach(x=>x.disabled=true);return}
     let current='students';
     const titleFor=key=>viewerNavItems.find(x=>x[0]===key)?.[1]||'Student Profiles';
     const pct=x=>x==null?'Not recorded':esc(x)+'%';
     function selectPage(key){
-      viewerLoadSeq++;current=key;panel.querySelectorAll('[data-view-page]').forEach(x=>x.classList.toggle('primary',x.dataset.viewPage===key));
+      viewerLoadSeq++;openProfileId=null;profileData=null;current=key;panel.querySelectorAll('[data-view-page]').forEach(x=>x.classList.toggle('primary',x.dataset.viewPage===key));
       if(!allowed.has(key)){content.replaceChildren();return}
       content.innerHTML='<div class="card" style="padding:22px"><h2>'+esc(titleFor(key))+'</h2><p class="muted">Read-only · Assigned students only</p>'+(students.length?students.map(s=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #dce7f0;padding:16px 0"><div><strong>'+esc(s.display_label||s.student_code||'Student')+'</strong><div class="muted">'+esc([s.grade_level&&('Grade '+s.grade_level),s.student_code].filter(Boolean).join(' · '))+'</div></div><button class="btn primary" type="button" data-view-student="'+esc(s.id)+'">'+(key==='students'?'View Profile':'View')+'</button></div>').join(''):'<p>No assigned students available.</p>')+'</div>';
     }
+    const profileTabs=[['overview','⌂','Overview','students'],['services','▤','IEP Services','students'],['programs','☷','Programs','programs'],['graphs','↗','Graphs','reports'],['notes','▣','Notes & Documents','notes'],['goals','◎','Goals','goals'],['assessments','▤','Assessments','students'],['behavior','△','Behavior','reports'],['team','♙','Team','students'],['progress','↗','Progress','reports']];
+    let openProfileId=null,profileData=null,profileTab='overview';
+    const vpStyle=document.createElement('style');
+    vpStyle.textContent='#compassViewOnly .vp-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px;align-items:start}#compassViewOnly .vp-card{background:white;border:1px solid #e0e8f1;border-radius:20px;overflow:hidden;box-shadow:0 8px 28px #1c4e7910;margin-bottom:16px}#compassViewOnly .vp-pad{padding:24px}#compassViewOnly .vp-hero{background:linear-gradient(120deg,#122f51,#236cc2);color:white;padding:32px 24px;display:flex;align-items:center;gap:18px;min-height:150px}#compassViewOnly .vp-avatar{width:96px;height:96px;border:5px solid white;background:#dfebfa;color:#14385b;display:grid;place-items:center;font-size:34px;font-weight:900;border-radius:50%;flex:none}#compassViewOnly .vp-hero h1{font-size:28px;color:white;margin:0 0 8px}#compassViewOnly .vp-hero p{margin:6px 0;color:#e0ecfc}#compassViewOnly .vp-tag{display:inline-block;border-radius:20px;background:#e7f7ed;color:#087744;padding:6px 12px;font-weight:800;font-size:13px}#compassViewOnly .vp-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:6px}#compassViewOnly .vp-nav button{border:0;border-bottom:3px solid transparent;background:white;color:#234363;border-radius:12px;padding:12px 4px;min-height:66px;font-size:13px;font-weight:800;cursor:pointer;white-space:normal}#compassViewOnly .vp-nav button span{display:block;font-size:21px;margin-bottom:4px}#compassViewOnly .vp-nav button[aria-selected=true]{color:#1268ce;background:#eaf2ff;border-bottom-color:#1268ce}#compassViewOnly .vp-nav button:disabled{opacity:.45;cursor:not-allowed}#compassViewOnly .vp-info{display:flex;gap:14px;align-items:center;padding:15px 0;border-bottom:1px solid #e3e9ef}#compassViewOnly .vp-info:last-child{border:0}#compassViewOnly .vp-info-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:#eaf2ff;font-size:23px;flex:none}#compassViewOnly .vp-info small{display:block;color:#647b94;font-weight:700;margin-bottom:5px}#compassViewOnly .vp-info strong{font-size:17px;overflow-wrap:anywhere}#compassViewOnly .vp-card h2{font-size:22px;margin:0 0 16px;color:#143657}#compassViewOnly .vp-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}#compassViewOnly .vp-metric{padding:15px;background:#f0f6ff;border-radius:12px}#compassViewOnly .vp-metric strong{font-size:24px;display:block}#compassViewOnly .vp-line{padding:14px 0;border-bottom:1px solid #e3e9ef}#compassViewOnly .vp-table{width:100%;border-collapse:collapse;font-size:14px}#compassViewOnly .vp-table td,#compassViewOnly .vp-table th{padding:11px;text-align:left;border-bottom:1px solid #e1e8ef}#compassViewOnly .vp-table th{background:#eef4fa}#compassViewOnly .vp-bar{height:9px;border-radius:6px;background:#e2ebf6;overflow:hidden;margin:7px 0}#compassViewOnly .vp-bar i{display:block;height:100%;background:#2475d5} @media(max-width:800px){#compassViewOnly .vp-grid{grid-template-columns:1fr}#compassViewOnly .vp-nav{grid-template-columns:repeat(3,minmax(0,1fr))}#compassViewOnly .vp-hero{padding:22px 14px}#compassViewOnly .vp-avatar{width:70px;height:70px;font-size:24px}#compassViewOnly .vp-pad{padding:16px}}';
+    panel.appendChild(vpStyle);
+    const vpDate=v=>v?String(v).slice(0,10):'Not recorded';
+    const vpLine=(name,detail)=>'<div class="vp-line"><strong>'+esc(name||'—')+'</strong><p class="muted" style="margin:6px 0 0">'+esc(detail||'')+'</p></div>';
+    const vpCard=(title,body)=>'<section class="vp-card vp-pad"><h2>'+esc(title)+'</h2>'+body+'</section>';
+    const vpInfo=(icon,label,value)=>'<div class="vp-info"><span class="vp-info-icon">'+icon+'</span><div><small>'+esc(label)+'</small><strong>'+esc(value||'—')+'</strong></div></div>';
+    const vpEmpty=message=>'<p class="muted">'+esc(message)+'</p>';
+    const vpMetric=(label,value)=>'<div class="vp-metric"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>';
+    const vpRate=v=>v==null?'—':Number(v).toFixed(2);
+    const vpGoalRows=items=>items.length?items.map(g=>vpLine(g.title||'Goal',[g.goal_area,g.status,'Current: '+pct(g.current_percent),'Target: '+pct(g.target_percent),g.description].filter(Boolean).join(' · '))).join(''):vpEmpty('No goals recorded.');
+    const vpReport=r=>{
+      const b=r.behavior_summary;
+      return vpCard('Student Progress Overview','<p class="muted">Academic, behavioral and IEP performance across saved records.</p><div class="vp-metrics">'+vpMetric('Behavior rate / trial',vpRate(b?.rate_per_trial))+vpMetric('Behavior events',b?.combined_events??'—')+vpMetric('Recorded trials',b?.trials??'—')+'</div><p class="muted">Recorded and user-confirmed review events; potential overlap has not been independently reconciled.</p>');
+    };
+    async function showProfile(id){
+      const request=++viewerLoadSeq;openProfileId=id;profileData=null;profileTab='overview';
+      content.innerHTML=vpCard('Student Profile','<button class="btn" data-view-back type="button">← Student Profiles</button><p>Loading profile…</p>');
+      try{
+       const response=await viewerRequest({action:'profile',student_id:id},previewId);
+       if(request!==viewerLoadSeq||!panel.isConnected)return;
+       profileData=response;
+       const s=response.student,name=s.display_label||s.student_code||'Student',initials=String(name).split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+       content.innerHTML='<button class="btn" type="button" data-view-back style="margin-bottom:14px">← Student Profiles</button><div class="vp-grid"><div><section class="vp-card"><div class="vp-hero"><span class="vp-avatar">'+esc(initials)+'</span><div><h1>'+esc(name)+'</h1><p>Student ID: '+esc(s.student_code||'—')+'</p><span class="vp-tag">'+esc(s.status||'—')+'</span> <span class="vp-tag">Read Only</span></div></div><nav class="vp-nav" aria-label="Student profile sections">'+profileTabs.map(([key,icon,label,permission])=>'<button type="button" data-profile-tab="'+key+'" aria-selected="'+String(key==='overview')+'" '+(allowed.has(permission)?'':'disabled')+'><span aria-hidden="true">'+icon+'</span>'+esc(label)+'</button>').join('')+'</nav></section><div id="vpAttention"></div></div>'+vpCard('ⓘ Key Information',vpInfo('🎓','Grade',s.grade_level)+vpInfo('🏫','School',response.school)+vpInfo('▣','Classroom',response.classroom)+vpInfo('▦','Enrollment Date',vpDate(s.enrollment_date))+vpInfo('▦','Next Scheduled Event',response.next_event?response.next_event.title+' · '+vpDate(response.next_event.start_at):'No upcoming event scheduled'))+'</div><div id="vpTabContent" aria-live="polite"></div>';
+       await showProfileTab('overview');
+      }catch(e){if(request===viewerLoadSeq&&panel.isConnected)content.innerHTML=vpCard('Student Profile','<button class="btn" data-view-back>← Student Profiles</button><p>Profile could not be loaded. Please retry.</p>')}
+    }
+    async function showProfileTab(key){
+      const tab=profileTabs.find(t=>t[0]===key),id=openProfileId;
+      if(!tab||!id||!profileData||!allowed.has(tab[3]))return;
+      const request=++viewerLoadSeq;profileTab=key;
+      content.querySelectorAll('[data-profile-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.profileTab===key)));
+      const area=content.querySelector('#vpTabContent'),attention=content.querySelector('#vpAttention');if(!area||!attention)return;
+      attention.innerHTML=key==='overview'?vpCard('Needs Attention',profileData.next_event?vpLine(profileData.next_event.title,vpDate(profileData.next_event.start_at)):vpEmpty('No upcoming student event scheduled.')):'';
+      area.innerHTML=vpCard(tab[2],'<p>Loading '+esc(tab[2])+'…</p>');
+      const section=section=>viewerRequest({action:'section',section,student_id:id},previewId);
+      const profile=tab=>viewerRequest({action:'profile_tab',tab,student_id:id},previewId);
+      try{
+       let markup='';
+       if(key==='overview'){
+        const [report,programs,goals]=await Promise.all([allowed.has('reports')?section('reports'):null,allowed.has('programs')?section('programs'):null,allowed.has('goals')?section('goals'):null]);
+        markup='<div class="vp-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">'+vpCard('Student Support Snapshot',vpLine('Primary Service',profileData.services?.[0]?.service_name||'None entered')+(programs?vpLine('Active Programs',String(programs.records.filter(x=>x.status==='active').length)):'')+(goals?vpLine('IEP Goals',String(goals.records.length)):'')+(allowed.has('reports')?vpLine('Target Behaviors',String((profileData.student.selected_behaviors||[]).length+(profileData.student.secondary_behaviors||[]).length)):'') )+(report?vpReport(report):vpCard('Student Progress Overview',goals?vpGoalRows(goals.records):vpEmpty('Progress reporting is not enabled for this account.')))+'</div>';
+       }else if(key==='programs'){
+        const r=await section('programs');
+        markup=vpCard('Assigned Programs','<p class="muted">View only · Program names, status and goals. Running, editing and recording data are disabled.</p>'+(r.records.length?'<div style="overflow:auto"><table class="vp-table"><thead><tr><th>Program</th><th>Goal</th><th>Status</th></tr></thead><tbody>'+r.records.map(p=>'<tr><td>'+esc(p.program_name)+'</td><td>'+pct(p.goal_percentage)+'</td><td>'+esc(p.status||'—')+'</td></tr>').join('')+'</tbody></table></div>':vpEmpty('No assigned programs.')));
+       }else if(key==='goals'){const r=await section('goals');markup=vpCard('IEP Goals',vpGoalRows(r.records))}
+       else if(key==='graphs'||key==='progress'){
+        const r=await section('reports');
+        markup=vpReport(r)+vpCard(key==='graphs'?'Program Performance & Behavior Rate':'Program Progress',(r.program_metrics||[]).length?r.program_metrics.map(m=>'<div class="vp-line"><strong>'+esc(m.name)+'</strong><div class="vp-bar"><i style="width:'+Math.max(0,Math.min(100,Number(m.accuracy)||0))+'%"></i></div><small>Accuracy: '+(m.accuracy==null?'—':Number(m.accuracy).toFixed(1)+'%')+' · Recorded behavior rate: '+vpRate(m.rate)+' / trial · Trials: '+esc(m.trials)+'</small></div>').join(''):vpEmpty('No scored program history.'))+vpCard('IEP Goal Progress',vpGoalRows(r.records));
+       }else if(key==='services'){
+        const r=await profile('services'),totals={};for(const log of r.logs||[])totals[log.service_code]=(totals[log.service_code]||0)+Number(log.minutes_delivered||0);
+        markup=vpCard('IEP Service Requirements',r.records.length?r.records.map(s=>vpLine(s.service_name,(totals[s.service_code]||0)+' / '+s.monthly_required_minutes+' minutes this month · '+(s.active?'Active':'Inactive'))).join(''):vpEmpty('No service requirements entered.'));
+       }else if(key==='notes'){
+        const [n,d]=await Promise.all([section('notes'),profile('documents')]);
+        markup=vpCard('Notes',n.records.length?n.records.map(n=>vpLine(n.title||'Session note',[vpDate(n.note_date),n.note_type,n.note_text].filter(Boolean).join(' · '))).join(''):vpEmpty('No notes recorded.'))+vpCard('Documents',d.records.length?d.records.map(d=>'<div class="vp-line"><strong>'+esc(d.file_name)+'</strong><p class="muted">'+esc([d.document_type,d.description,vpDate(d.created_at)].filter(Boolean).join(' · '))+'</p><button type="button" class="btn small" data-vp-document="'+esc(d.id)+'">View Document</button></div>').join(''):vpEmpty('No documents uploaded.'));
+       }else if(key==='assessments'){
+        const r=await profile('assessments');markup=vpCard('Assessments',r.records.length?r.records.map(a=>vpLine(a.assessment_type,[a.provider,'Updated '+vpDate(a.updated_at)].filter(Boolean).join(' · '))).join(''):vpEmpty('No assessment records yet.'));
+       }else if(key==='team'){
+        const r=await profile('team');markup=vpCard('Student Team',r.records.length?r.records.map(t=>vpLine(t.full_name,t.role)).join(''):vpEmpty('No team members recorded.'));
+       }else if(key==='behavior'){
+        const [r,b]=await Promise.all([section('reports'),profile('behavior')]);
+        markup=vpReport(r)+vpCard('Behavior Frequency',(r.behavior_summary?.breakdown||[]).length?r.behavior_summary.breakdown.map(x=>vpLine(x.name,x.count+' occurrences · '+(r.behavior_summary.trials>0?vpRate(x.count/r.behavior_summary.trials)+' / trial':'Rate unavailable'))).join(''):vpEmpty('No named behavior occurrences recorded.'))+vpCard('Monitored Behaviors',b.records.length?b.records.map(x=>vpLine(x.name,x.definition)).join(''):vpEmpty('No behavior definitions available.'));
+       }
+       if(request===viewerLoadSeq&&panel.isConnected&&openProfileId===id)area.innerHTML=markup;
+      }catch(e){if(request===viewerLoadSeq&&panel.isConnected)area.innerHTML=vpCard(tab[2],'<p>Unable to load this section.</p><button class="btn" data-profile-tab="'+esc(key)+'" type="button">Retry</button>')}
+    }
     async function openRecord(id){
       const student=byId.get(id),section=current;if(!student||!allowed.has(section))return;
+      if(section==='students'){await showProfile(id);return}
       const request=++viewerLoadSeq;
       content.innerHTML='<div class="card" style="padding:22px"><button class="btn" type="button" data-view-back>← Back</button><p>Loading…</p></div>';
       try{
@@ -2100,7 +2169,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
        content.innerHTML='<div class="card" style="padding:22px"><button class="btn" type="button" data-view-back>← '+esc(titleFor(section))+'</button><h1 style="margin:18px 0 8px">'+esc(student.display_label||student.student_code||'Student')+'</h1><h2>'+esc(titleFor(section))+'</h2>'+details+'</div>';
       }catch(e){if(request===viewerLoadSeq&&panel.isConnected)content.innerHTML='<div class="card" style="padding:22px"><button class="btn" data-view-back>← Back</button><p>Access could not be verified. Please retry.</p></div>'}
     }
-    panel.addEventListener('click',e=>{const nav=e.target.closest('[data-view-page]'),student=e.target.closest('[data-view-student]');if(nav){selectPage(nav.dataset.viewPage);return}if(student){void openRecord(student.dataset.viewStudent);return}if(e.target.closest('[data-view-back]'))selectPage(current)});
+    panel.addEventListener('click',async e=>{const nav=e.target.closest('[data-view-page]'),student=e.target.closest('[data-view-student]'),tab=e.target.closest('[data-profile-tab]'),doc=e.target.closest('[data-vp-document]');if(nav){selectPage(nav.dataset.viewPage);return}if(student){void openRecord(student.dataset.viewStudent);return}if(tab){void showProfileTab(tab.dataset.profileTab);return}if(doc&&openProfileId&&allowed.has('notes')){const id=openProfileId;const win=window.open('','_blank');if(!win)return;try{win.opener=null;win.document.body.textContent='Loading document…';const r=await viewerRequest({action:'document',student_id:id,document_id:doc.dataset.vpDocument},previewId);if(!r.url||openProfileId!==id||!panel.isConnected){win.close();return}const url=new URL(r.url);if(url.origin!==new URL(cfg.SUPABASE_URL).origin)throw Error('Invalid document URL');win.location.replace(url.href)}catch(err){win.document.body.textContent='Document could not be opened.'}return}if(e.target.closest('[data-view-back]'))selectPage(current)});
     selectPage(allowed.has('students')?'students':viewerNavItems.find(x=>allowed.has(x[0]))?.[0]||'students');
   }
   window.COMPASS_VIEW_AS=(id)=>showViewOnly(id);
