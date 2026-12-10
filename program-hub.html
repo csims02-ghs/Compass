@@ -65,8 +65,20 @@ async function hubAuthenticatedFetch(input,init){
  }
  return window.fetch(input,init);
 }
-const sb=supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:hubAuthenticatedFetch}});
-sb.auth.onAuthStateChange((event,session)=>{
+// Prefer the existing authenticated dashboard client. This also works when
+// Safari cannot make a persisted session available to a newly opened tab.
+function dashboardClient(){
+ try{
+  const source=window.opener;
+  if(!source||source.closed||source.location.origin!==location.origin)return null;
+  const client=source.COMPASS_SUPABASE_CLIENT;
+  if(client&&typeof client.auth?.getSession==='function'&&typeof client.from==='function')return client;
+ }catch(_){}
+ return null;
+}
+const sharedDashboardClient=dashboardClient();
+const sb=sharedDashboardClient||supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false},global:{fetch:hubAuthenticatedFetch}});
+const {data:{subscription:hubAuthSubscription}}=sb.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_OUT'||(!session&&event==='INITIAL_SESSION')){
   hubAuthSession=null;S.session=null;
   if(event==='SIGNED_OUT'){S.loadSeq++;if(S.blobUrl){URL.revokeObjectURL(S.blobUrl);S.blobUrl=null}const frame=$('runnerFrame');frame.hidden=true;frame.removeAttribute('src');S.programs=[];S.student=null;S.index=-1;S.runnerAssignmentId=null;$('programList').textContent='';$('studentName').textContent='Student Programs';$('studentMeta').textContent='Sign-in required';$('programCount').textContent='Reopen the Hub after signing in.';$('behaviorPills').textContent='';$('runnerTitle').textContent='Program Hub';$('runnerSubtitle').textContent='Sign in again to continue.';$('loading').hidden=true;$('empty').hidden=false;nav();status('COMPASS session ended. Sign in again and reopen the Hub.','error')}
@@ -75,6 +87,7 @@ sb.auth.onAuthStateChange((event,session)=>{
   hubAuthSession=session;S.session=session;
  }
 });
+addEventListener('pagehide',event=>{if(!event.persisted)hubAuthSubscription.unsubscribe()});
 async function currentHubSession(){
  const expectedUserId=S.session?.user?.id||hubAuthSession?.user?.id;
  let {data,error}=await sb.auth.getSession();
