@@ -1,5 +1,5 @@
 /* COMPASS service worker: online navigation is authoritative; caches are offline fallbacks only. */
-const CACHE='compass-shell-materials-v25-20261209-temporary-password-v9';
+const CACHE='compass-shell-v2026121002';
 // Cache the canonical application and current program adapters; never prefetch archived loaders.
 const CORE=[
   "./",
