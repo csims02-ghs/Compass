@@ -56,8 +56,9 @@ const hubApiOrigin=new URL(SUPABASE_URL).origin;
 async function hubAuthenticatedFetch(input,init){
  const url=new URL(typeof input==='string'||input instanceof URL?String(input):input.url,location.href);
  if(url.origin===hubApiOrigin&&url.pathname.startsWith('/rest/v1/')){
-  const session=hubAuthSession;
-  if(!session?.access_token||(session.expires_at&&session.expires_at<=Date.now()/1000))throw new Error('COMPASS sign-in unavailable or expired. Reopen the Hub from the main site.');
+  // Let the SDK retrieve or refresh the shared browser session before each protected read.
+  // Never use a stale cached token, or fall back to the anonymous publishable key.
+  const session=await currentHubSession();
   const headers=new Headers(init?.headers||(typeof Request!=='undefined'&&input instanceof Request?input.headers:undefined));
   headers.set('Authorization','Bearer '+session.access_token);
   return window.fetch(input,{...init,headers});
@@ -75,10 +76,19 @@ sb.auth.onAuthStateChange((event,session)=>{
  }
 });
 async function currentHubSession(){
- const {data,error}=await sb.auth.getSession();
- const session=data?.session;
- if(error||!session?.user||!session.access_token)throw new Error('COMPASS sign-in was not found. Return to the main site and reopen Run Programs.');
- if(S.session?.user?.id&&S.session.user.id!==session.user.id)throw new Error('Account changed. Reopen the Program Hub.');
+ const expectedUserId=S.session?.user?.id||hubAuthSession?.user?.id;
+ let {data,error}=await sb.auth.getSession();
+ let session=data?.session;
+ if(!error&&!session?.user){
+  // A newly opened tab may still be initializing the browser's persisted session.
+  await new Promise(resolve=>setTimeout(resolve,250));
+  ({data,error}=await sb.auth.getSession());session=data?.session;
+ }
+ if(!error&&session?.user&&session.expires_at&&session.expires_at<=Date.now()/1000){
+  ({data,error}=await sb.auth.refreshSession());session=data?.session;
+ }
+ if(error||!session?.user||!session.access_token||(session.expires_at&&session.expires_at<=Date.now()/1000))throw new Error('COMPASS sign-in was not found or has expired. Return to the main site, sign in again, and reopen Run Programs.');
+ if(expectedUserId&&expectedUserId!==session.user.id)throw new Error('Account changed. Reopen the Program Hub.');
  hubAuthSession=session;S.session=session;return session;
 }
 const status=(m,c='')=>{$('status').textContent=m;$('status').className='status '+c},nav=()=>{const a=S.index<=0,b=S.index<0||S.index>=S.programs.length-1;['prevBtn','bottomPrevBtn'].forEach(x=>$(x).disabled=a);['nextBtn','bottomNextBtn'].forEach(x=>$(x).disabled=b)};
@@ -447,6 +457,6 @@ addEventListener('message',async e=>{
 });
 
 addEventListener('message',e=>{if(e.source!==$('runnerFrame').contentWindow)return;if(e.data?.type==='compass-next-program')openAt(S.index+1);if(e.data?.type==='compass-previous-program')openAt(S.index-1);if(e.data?.type==='compass-program-session-saved'){status('Program session saved to COMPASS.','ok');const sp=S.programs[S.index];if(usesBodyParts(sp)&&e.data.assignment_id===sp.id)$('runnerFrame').contentWindow?.postMessage({type:'COMPASS_BODY_PARTS_SYNC_CONFIRMED',sessionId:e.data.session_id},location.origin)}});
-if(!studentId){status('No student was selected. Return to COMPASS and open Run Programs again.','error');return}const session=await currentHubSession();const {data:profile,error:pe}=await sb.from('profiles').select('role,active').eq('id',session.user.id).maybeSingle();if(pe||!profile||profile.active!==true)throw new Error('COMPASS staff access could not be verified. Sign in again and reopen the Hub.');if(profile.role==='view_only')throw new Error('View Only accounts cannot open or run COMPASS programs.');S.isPlatformAdmin=profile.role==='platform_admin';const {data:student,error:se}=await sb.from('students').select('id,display_label,student_code,grade_level,selected_behaviors,secondary_behaviors,status').eq('id',studentId).maybeSingle();if(se||!student)throw new Error(se?.message||'Student could not be loaded or is not assigned to this account.');S.student=student;const {data:assigned,error:ae}=await sb.from('student_compass_programs').select('id,student_id,program_id,view_token,status,display_order,goal_percentage,instance_config').eq('student_id',studentId).eq('status','active').order('display_order',{ascending:true});if(ae||!Array.isArray(assigned))throw new Error(ae?.message||'Assigned programs could not be loaded.');const ids=[...new Set((assigned||[]).map(x=>x.program_id).filter(Boolean))];let catalog=[];if(ids.length){const {data,error}=await sb.from('compass_programming_programs').select('id,program_code,program_name,description,program_config,program_status,active').in('id',ids);if(error||!Array.isArray(data))throw new Error(error?.message||'Program catalog could not be loaded.');catalog=data}const map=new Map(catalog.map(p=>[p.id,p]));if(ids.length&&ids.some(id=>!map.has(id)))throw new Error('Some assigned program definitions could not be loaded. Reopen the Hub or contact your COMPASS administrator.');S.programs=(assigned||[]).map(x=>({...x,program:map.get(x.program_id)})).filter(x=>x.program).sort((a,b)=>(Number(a.display_order||0)-Number(b.display_order||0))||String(a.id).localeCompare(String(b.id)));renderStudent();renderList();nav();status(S.programs.length?'Programs loaded.':'This student has no active assigned programs.',S.programs.length?'ok':'');if(S.programs.length){const f=S.programs.findIndex(x=>x.id===initial),i=f>=0?f:0;setTimeout(()=>openAt(i),180)}
+if(!studentId){status('No student was selected. Return to COMPASS and open Run Programs again.','error');return}const session=await currentHubSession();const {data:identity,error:identityError}=await sb.auth.getUser();if(identityError||identity?.user?.id!==session.user.id)throw new Error('COMPASS staff sign-in could not be verified. Sign in again and reopen the Hub.');if(identity.user.app_metadata?.compass_password_change_required===true)throw new Error('Change your temporary password on the main COMPASS site before opening the Hub.');const {data:profile,error:pe}=await sb.from('profiles').select('role,active').eq('id',session.user.id).maybeSingle();if(pe||!profile||profile.active!==true)throw new Error('COMPASS staff access could not be verified. Sign in again and reopen the Hub.');if(profile.role==='view_only')throw new Error('View Only accounts cannot open or run COMPASS programs.');S.isPlatformAdmin=profile.role==='platform_admin';const {data:student,error:se}=await sb.from('students').select('id,display_label,student_code,grade_level,selected_behaviors,secondary_behaviors,status').eq('id',studentId).maybeSingle();if(se||!student)throw new Error(se?.message||'Student could not be loaded or is not assigned to this account.');S.student=student;const {data:assigned,error:ae}=await sb.from('student_compass_programs').select('id,student_id,program_id,view_token,status,display_order,goal_percentage,instance_config').eq('student_id',studentId).eq('status','active').order('display_order',{ascending:true});if(ae||!Array.isArray(assigned))throw new Error(ae?.message||'Assigned programs could not be loaded.');const ids=[...new Set((assigned||[]).map(x=>x.program_id).filter(Boolean))];let catalog=[];if(ids.length){const {data,error}=await sb.from('compass_programming_programs').select('id,program_code,program_name,description,program_config,program_status,active').in('id',ids);if(error||!Array.isArray(data))throw new Error(error?.message||'Program catalog could not be loaded.');catalog=data}const map=new Map(catalog.map(p=>[p.id,p]));if(ids.length&&ids.some(id=>!map.has(id)))throw new Error('Some assigned program definitions could not be loaded. Reopen the Hub or contact your COMPASS administrator.');S.programs=(assigned||[]).map(x=>({...x,program:map.get(x.program_id)})).filter(x=>x.program).sort((a,b)=>(Number(a.display_order||0)-Number(b.display_order||0))||String(a.id).localeCompare(String(b.id)));renderStudent();renderList();nav();status(S.programs.length?'Programs loaded.':'This student has no active assigned programs.',S.programs.length?'ok':'');if(S.programs.length){const f=S.programs.findIndex(x=>x.id===initial),i=f>=0?f:0;setTimeout(()=>openAt(i),180)}
 })().catch(e=>{console.error(e);const s=document.getElementById('status');if(s){s.textContent=e.message||'Program Hub could not start.';s.className='status error'}const count=document.getElementById('programCount');if(count)count.textContent='Programs could not be loaded. Reopen Hub to retry.';const meta=document.getElementById('studentMeta');if(meta&&meta.textContent==='Loading student…')meta.textContent='Student access could not be verified.';})
 </script></body></html>
