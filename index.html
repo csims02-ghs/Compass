@@ -1220,6 +1220,60 @@ body{display:block!important;width:100%;min-width:0}
 <link rel="stylesheet" href="./session-notes-tabs.css?v=1">
 <link rel="stylesheet" href="./manual-input-workspace.css?v=20261101-nowrap-v4">
 <link rel="stylesheet" href="./workspace-fullscreen.css?v=20261029-nav-v2">
+<style id="compass-home-v5-20261211">
+#page-home .v4-subline{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 2px}
+#page-home .v4-subline .v4-date{display:inline;grid-column:auto;text-align:left;font-size:inherit;color:inherit;font-weight:inherit}
+#page-home .v4-sub-sep{color:#9bb0c7}
+#page-home .v4-kpi.amber .v4-kpi-ico{background:#fff1d6;color:#b86e00}
+#page-home .v4-kpi.amber .v4-kpi-data strong{color:#a65f00}
+#page-home .v4-top-grid.v4-one{grid-template-columns:minmax(0,1fr)}
+#page-home .v4-schedule .v4-today-body{min-height:0;grid-template-columns:minmax(0,1fr) minmax(300px,1.15fr)}
+#page-home .v4-schedule-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#page-home .v4-agenda{display:grid;gap:10px;align-content:start;min-width:0}
+#page-home .v4-agenda-row{border:1px solid #e3ecf5;border-radius:12px;padding:11px 13px;background:#fbfdff;min-width:0}
+#page-home .v4-agenda-row[hidden]{display:none}
+#page-home .v4-agenda-row>h3{font-size:11px;font-weight:800;color:#5d7591;text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px}
+#page-home .v4-agenda .v4-today-events,#page-home .v4-agenda .v4-week-events{max-height:190px}
+#page-home .v4-agenda .v4-empty{border:0;padding:0;text-align:left;font-size:13px;color:#3f5976;line-height:1.4}
+#page-home #homeReviewAgenda{font-size:13px;color:#3f5976;line-height:1.5}
+#page-home #homeReviewAgenda b{color:#e0354d}
+#page-home #homeReviewAgenda .link-btn{font-size:13px;padding:0}
+#page-home .v4-month .cal-day.today{background:transparent;border-radius:7px;color:inherit}
+#page-home .v4-month .cal-day.today .cal-num{width:26px;height:26px;margin:0 auto;border-radius:50%;background:#286ce9;color:#fff;display:flex;align-items:center;justify-content:center}
+#page-home .v4-month .cal-day:has(.cal-event).today .cal-num{box-shadow:0 0 0 2px #fff,0 0 0 4px #9fc0f5}
+#page-home .v4-month .cal-day:not(.today):hover{background:#eef4fb}
+#page-home .v4-calendar-foot span{font-size:11px}
+#compassRoleFocus .crf-queue-head{margin-top:0}
+#compassRoleFocus .crf-queue-head h3{font-size:17px}
+#compassRoleFocus .crf-queue-head p{font-size:12px}
+#compassRoleItems.crf-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}
+#compassRoleItems .crf-group{border:1px solid #dde7f2;border-radius:14px;background:#fff}
+#compassRoleItems .crf-group[open]{border-color:#b9d0ee;background:#fbfdff}
+#compassRoleItems .crf-group>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:13px 16px;cursor:pointer;border-radius:14px}
+#compassRoleItems .crf-group>summary::-webkit-details-marker{display:none}
+#compassRoleItems .crf-group>summary:focus-visible{outline:3px solid #92bbf8;outline-offset:2px}
+#compassRoleItems .crf-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;background:#eef4fb;color:#21436b}
+#compassRoleItems .crf-who{flex:1;min-width:0;display:flex;flex-direction:column}
+#compassRoleItems .crf-who strong{font-size:14px;color:#102f57}
+#compassRoleItems .crf-who small{font-size:12px;color:#5d7591;margin-top:2px}
+#compassRoleItems .crf-pill{font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;white-space:nowrap;background:#eef4fb;color:#21436b}
+#compassRoleItems .crf-av.overdue,#compassRoleItems .crf-pill.overdue{background:#ffe7ec;color:#c4243d}
+#compassRoleItems .crf-av.soon,#compassRoleItems .crf-pill.soon{background:#fff1d6;color:#9a5800}
+#compassRoleItems .crf-av.assessment,#compassRoleItems .crf-pill.assessment{background:#ece6ff;color:#5b34c2}
+#compassRoleItems .crf-caret{color:#6f87a3;display:flex;transition:transform .15s}
+#compassRoleItems .crf-group:not([open]) .crf-caret{transform:rotate(-90deg)}
+#compassRoleItems .crf-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px 68px}
+#compassRoleItems .crf-goal-chip{font:inherit;font-size:13px;font-weight:700;color:#21436b;background:#eef4fb;border:1px solid #dbe6f2;border-radius:10px;padding:7px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-align:left}
+#compassRoleItems .crf-goal-chip:hover{background:#e2edfa;border-color:#a9c7ee}
+#compassRoleItems .crf-goal-chip:focus-visible{outline:3px solid #92bbf8;outline-offset:2px}
+#compassRoleItems .crf-goal-chip em{font-style:normal;font-weight:800;font-size:11px;border-radius:6px;padding:1px 6px}
+#compassRoleItems .crf-goal-chip em.warn,#compassRoleItems .crf-goal-chip em.soon{color:#9a5800;background:#fff1d6}
+#compassRoleItems .crf-goal-chip em.overdue{color:#c4243d;background:#ffe7ec}
+#compassRoleItems .crf-goal-chip em.assessment{color:#5b34c2;background:#ece6ff}
+@media(max-width:1170px){#page-home .v4-schedule .v4-today-body{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1024px){#page-home .v4-header-actions{width:100%}#page-home .v4-header-actions .v4-global-search{flex:1;width:auto;min-width:0}}
+@media(max-width:700px){#compassRoleItems .crf-chips{padding-left:16px}#compassRoleItems .crf-group>summary{flex-wrap:wrap}}
+</style>
 </head>
 <body>
 
@@ -1391,21 +1445,28 @@ body{display:block!important;width:100%;min-width:0}
 
       <section id="page-home" class="page active">
       <div class="content compass-home-v4">
-        <header class="v4-header"><div><h1 id="welcomeTitle">Welcome</h1><p id="welcomeRole" class="subtitle">Student Support</p></div>
-          <div class="v4-header-actions"><div class="v4-global-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="homeGlobalSearch" type="search" autocomplete="off" aria-label="Search assigned students and programs" placeholder="Search students, programs…" /><span id="homeSearchResults" class="v4-search-results hidden"></span></div><button id="quickRunBtn" class="btn primary v4-log" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> Log a Session</button></div><div id="homeCurrentDate" class="v4-date"></div></header>
+        <header class="v4-header"><div><h1 id="welcomeTitle">Welcome</h1><p class="subtitle v4-subline"><span id="welcomeRole">Student Support</span><span class="v4-sub-sep" aria-hidden="true"> · </span><span id="homeCurrentDate" class="v4-date"></span></p></div>
+          <div class="v4-header-actions"><div class="v4-global-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="homeGlobalSearch" type="search" autocomplete="off" aria-label="Search assigned students and programs" placeholder="Search students, programs…" /><span id="homeSearchResults" class="v4-search-results hidden"></span></div><button id="quickRunBtn" class="btn primary v4-log" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> Log a Session</button></div></header>
         <div class="v4-kpis">
           <button class="card v4-kpi blue" data-page="caseload" type="button"><span class="v4-kpi-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M17 4a4 4 0 0 1 0 7"/></svg></span><span class="v4-kpi-data"><span class="v4-kpi-label">ACTIVE STUDENTS</span><strong id="homeCaseloadCount">—</strong><small>Students on your caseload</small></span><span class="v4-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
-          <button class="card v4-kpi red" data-page="tasks" type="button"><span class="v4-kpi-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v8m0 4h.01"/></svg></span><span class="v4-kpi-data"><span class="v4-kpi-label">NEEDS ATTENTION</span><strong id="homeActionCount">—</strong><small>Items require action</small></span><span class="v4-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
-          <button class="card v4-kpi green" data-page="caseload" type="button"><span class="v4-kpi-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></span><span class="v4-kpi-data"><span class="v4-kpi-label">UPCOMING REVIEWS</span><strong id="homeReviewsCount">—</strong><small>IEP / BIP / 504 due soon</small></span><span class="v4-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
-          <button class="card v4-kpi purple" data-page="assessments" type="button"><span class="v4-kpi-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg></span><span class="v4-kpi-data"><span class="v4-kpi-label">ASSESSMENTS IN PROGRESS</span><strong id="homeAssessmentsCount">—</strong><small>Draft or active assessments</small></span><span class="v4-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          <button class="card v4-kpi red" data-page="tasks" type="button"><span class="v4-kpi-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v8m0 4h.01"/></svg></span><span class="v4-kpi-data"><span class="v4-kpi-label">NEEDS ATTENTION</span><strong id="homeActionCount">—</strong><small id="homeActionDetail">Open tasks and IEP goal reviews</small></span><span class="v4-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          <button class="card v4-kpi amber" data-page="iep-goals" type="button"><span class="v4-kpi-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V3M3 21h18M7 16l4-5 4 3 5-8"/></svg></span><span class="v4-kpi-data"><span class="v4-kpi-label">BASELINES MISSING</span><strong id="homeBaselineCount">—</strong><small id="homeBaselineDetail">IEP goals without a baseline</small></span><span class="v4-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          <button class="card v4-kpi purple" data-page="assessments" type="button"><span class="v4-kpi-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg></span><span class="v4-kpi-data"><span class="v4-kpi-label">ASSESSMENTS</span><strong id="homeAssessmentsCount">—</strong><small>Draft or active assessments</small></span><span class="v4-arrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
         </div>
         <div class="hidden" aria-hidden="true"><span id="homePlansCount"></span><span id="homeServiceCount"></span><span id="homeCompliance"></span><span id="homeComplianceDesc"></span></div>
-        <div class="v4-top-grid">
-          <article class="card v4-today">
-            <div class="v4-panel-head"><div class="v4-heading"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><div><h2>Today at a Glance</h2><p id="homeTodayDate">Your events and schedule for today</p></div></div><button id="homeViewSchedule" type="button" class="btn small v4-outline"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg> View Full Schedule</button></div>
-            <div class="v4-today-body"><div id="todaySchedule" class="v4-today-events"></div><div class="v4-month"><div class="v4-month-head"><h3 id="homeCalendarTitle">Calendar</h3><div class="v4-month-tools"><button id="homeCalendarPrev" aria-label="Previous month" type="button">‹</button><button id="homeCalendarToday" aria-label="Today" type="button">Today</button><button id="homeCalendarNext" aria-label="Next month" type="button">›</button></div></div><div class="home-calendar-scroll"><div id="homeCalendarGrid" class="calendar-grid home-calendar-grid"></div></div><div class="v4-calendar-foot"><span>Double-click a date to add an event</span><button id="homeAddEventBtn" type="button" class="link-btn">+ Add Event</button></div></div></div>
+        <div class="v4-top-grid v4-one">
+          <article class="card v4-today v4-schedule">
+            <div class="v4-panel-head"><div class="v4-heading"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><div><h2>Schedule</h2><p id="homeTodayDate">Today and the next seven days</p></div></div>
+              <div class="v4-schedule-actions"><button id="homeViewSchedule" type="button" class="btn small v4-outline"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg> View Full Schedule</button><button id="homeAddEventBtn" type="button" class="btn small primary">+ Add Event</button></div></div>
+            <div class="v4-today-body">
+              <div class="v4-agenda">
+                <section class="v4-agenda-row"><h3>Today</h3><div id="todaySchedule" class="v4-today-events"></div></section>
+                <section class="v4-agenda-row"><h3>Next 7 days</h3><div id="weekSchedule" class="v4-week-events"></div></section>
+                <section class="v4-agenda-row" id="homeReviewAgendaRow"><h3>IEP goal reviews</h3><div id="homeReviewAgenda">—</div></section>
+              </div>
+              <div class="v4-month"><div class="v4-month-head"><h3 id="homeCalendarTitle">Calendar</h3><div class="v4-month-tools"><button id="homeCalendarPrev" aria-label="Previous month" type="button">‹</button><button id="homeCalendarToday" aria-label="Today" type="button">Today</button><button id="homeCalendarNext" aria-label="Next month" type="button">›</button></div></div><div class="home-calendar-scroll"><div id="homeCalendarGrid" class="calendar-grid home-calendar-grid"></div></div><div class="v4-calendar-foot"><span>Tap a date to add an event</span></div></div>
+            </div>
           </article>
-          <article class="card v4-week"><div class="v4-panel-head"><div class="v4-heading"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><div><h2>Upcoming This Week</h2><p>Your events for the next seven days</p></div></div><button type="button" class="link-btn" data-home-action="schedule">View All</button></div><div id="weekSchedule" class="v4-week-events"></div></article>
         </div>
         <div class="v4-bottom-grid">
           <article class="card v4-quick-panel"><div class="v4-panel-head"><div class="v4-heading"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg><div><h2>Quick Start</h2><p>Get to what you need most, faster.</p></div></div></div>
@@ -1415,18 +1476,16 @@ body{display:block!important;width:100%;min-width:0}
           <article class="card v4-performance"><div class="v4-panel-head"><div class="v4-heading"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V4M3 20h18M7 15l4-5 4 3 5-7"/></svg><div><h2>Instructional Performance</h2><p>Program data and student progress</p></div></div><select id="homeMetricRange" class="control" aria-label="Time range for all instructional metrics"><option value="30">Last 30 Days</option><option value="7">Last 7 Days</option></select></div>
             <div class="v4-performance-grid"><div class="v4-perf-card blue"><div class="v4-perf-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M17 4a4 4 0 0 1 0 7"/></svg></div><div class="v4-perf-body"><strong>Sessions Completed</strong><span class="v4-perf-value" id="homePerfSessions">—</span><small id="homePerfSessionsCaption">Recorded program sessions</small></div></div><div class="v4-perf-card green"><div class="v4-perf-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div><div class="v4-perf-body"><strong>Independent Accuracy</strong><span class="v4-perf-value" id="homePerfAccuracy">—</span><small id="homePerfAccuracyCaption">Independent correct / teaching trials</small></div></div><div class="v4-perf-card purple"><div class="v4-perf-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v7a6 6 0 0 1-12 0zM6 6H3v3c0 3 3 4 5 4M18 6h3v3c0 3-3 4-5 4M12 17v4m-4 0h8"/></svg></div><div class="v4-perf-body"><strong>New Targets Mastered</strong><span class="v4-perf-value" id="homePerfMastered">—</span><small id="homePerfMasteredCaption">Recorded mastery dates</small></div></div><div class="v4-perf-card orange"><div class="v4-perf-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg></div><div class="v4-perf-body"><strong>IEP Goals With Data</strong><span class="v4-perf-value" id="homePerfGoals">—</span><small id="homePerfGoalsCaption">Active linked goals with evidence</small></div></div></div><p class="v4-metric-foot" id="homePerfStatus">Loading records from assigned students…</p>
           </article>
-          <article class="card v4-deadlines"><div class="v4-panel-head"><div class="v4-heading"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 21 6v6c0 5-3 8-9 10-6-2-9-5-9-10V6zM9 12l2 2 4-4"/></svg><div><h2>Deadlines &amp; Follow-ups</h2><p>Your assigned tasks and due dates</p></div></div></div>
+          <article class="card v4-deadlines"><div class="v4-panel-head"><div class="v4-heading"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 21 6v6c0 5-3 8-9 10-6-2-9-5-9-10V6zM9 12l2 2 4-4"/></svg><div><h2>Tasks &amp; Follow-ups</h2><p>Your assigned tasks and their due dates</p></div></div></div>
             <div class="v4-due-summary"><div id="homeDeadlineDonut" class="v4-donut"><div><strong id="homeDeadlineTotal">—</strong><small>Total dated items</small></div></div><div class="v4-due-legend"><div><i class="ontrack"></i>On Track <b id="homeDeadlineOnTrack">—</b></div><div><i class="soon"></i>Due Soon (30 days) <b id="homeDeadlineSoon">—</b></div><div><i class="overdue"></i>Overdue <b id="homeDeadlineOverdue">—</b></div></div></div><p class="v4-deadline-note" id="homeDeadlineNote">Counts reflect assigned open tasks with due dates.</p><button class="v4-deadline-link" type="button" data-page="tasks"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg> View All Deadlines &amp; Tasks <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
           </article>
         </div>
 
 
           <article id="compassRoleFocus" class="card compass-role-focus" hidden>
-            <div class="crf-head"><div><span class="crf-eyebrow">STUDENT SUPPORT WORKSPACE</span><h2 id="compassRoleFocusTitle">Student Support &amp; Progress</h2><p id="compassRoleFocusDesc">IEP goals, behavioral assessments, clinical reviews, and student priorities in one place</p></div></div>
-            <div id="compassRoleMetrics" class="crf-metrics" aria-live="polite"></div>
-            <div class="crf-queue-head"><div><h3>Student Support Priorities</h3><p>Actionable items across IEP goals and behavioral assessments</p></div><span id="compassRoleQueueCount" class="crf-queue-count">—</span></div>
+            <div class="crf-queue-head"><div><h3>Student Support Priorities</h3><p>Grouped by student · tap a student to see their goals</p></div><span id="compassRoleQueueCount" class="crf-queue-count">—</span></div>
             <div id="compassRoleFilters" class="crf-filters" role="group" aria-label="Filter student support priorities"><button data-role-filter="all" type="button" aria-pressed="true" class="active">All Priorities</button><button data-role-filter="iep" type="button" aria-pressed="false">IEP Goals</button><button data-role-filter="assessment" type="button" aria-pressed="false">Assessments</button></div>
-            <div id="compassRoleItems" class="crf-items"></div>
+            <div id="compassRoleItems" class="crf-items crf-groups"></div>
             <div class="crf-footer"><p class="crf-caveat" id="compassRoleCaveat">Only assigned students appear here. Educational review and clinical sign-off remain separate professional actions.</p><button id="compassRoleShowMore" type="button" class="link-btn" hidden>Show more priorities</button></div>
           </article>
       </div>
@@ -2378,7 +2437,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   async function bootstrapInner(){const authNotice=takeAuthNotice();await registerOfflineShell();updateConnectionUI();if(!navigator.onLine){await bootstrapOffline();return}const {data:{session}}=await sb.auth.getSession();if(!session?.user){if(authNotice)showLogin(authNotice);else showLanding();await renderOfflinePage();await updateOfflineBadges();return}compassAuthSession=session;state.user=session.user;const {data:verifiedIdentity,error:identityError}=await sb.auth.getUser();if(identityError||!verifiedIdentity?.user){showLogin('Your sign-in could not be verified. Sign in again.');return}if(verifiedIdentity.user.app_metadata?.compass_password_change_required===true){showRequiredPasswordChange(verifiedIdentity.user);return}hidePasswordChange();const {data:p,error}=await sb.from('profiles').select('*').eq('id',state.user.id).maybeSingle();if(error&&!error.code&&/failed to fetch|load failed|networkerror|network request failed/i.test(String(error.message||''))){await bootstrapOffline();return}if(error||!p||p.active===false){showLogin('This account is not provisioned as an active COMPASS staff profile.');return}state.profile=p;state.offlineMode=false;if(p.role==='view_only'){await showViewOnly();return}hideViewer();await withTimeout(purgeOtherUsersDownloads(state.user.id),1500);const [students,classrooms,schools,programs,behaviors,caseload]=await Promise.all([requiredRows('Students',()=>sb.from('students').select('*').order('display_label')),requiredRows('Classrooms',()=>sb.from('classrooms').select('*').order('name')),requiredRows('Schools',()=>sb.from('schools').select('*').order('name')),fetchProgramCatalog(),requiredRows('Behavior definitions',()=>sb.from('behavior_definitions').select('*').order('display_order').order('name')),requiredRows('Caseload',()=>sb.from('provider_caseloads').select('*').eq('status','active'))]);if(state.programCatalogLoadFailed)throw new Error('COMPASS program catalog could not be loaded');if(compassAuthSession?.user?.id!==session.user.id)return;Object.assign(state,{students,classrooms,schools,programCatalog:programs,behaviorDefinitions:behaviors,caseloadRows:caseload});showApp();renderIdentity();deriveCaseload();renderDirectory();renderStudentSearch();renderProgramLibrary();await Promise.all([loadHome(),loadGlobalData(),loadCalendar(),renderOfflinePage()]);await updateOfflineBadges();const h=location.hash.replace('#','');showPage(h&&$('page-'+h)?h:'home',false)}
   function deriveCaseload(){let rows=[...state.caseloadRows].filter(r=>r.provider_user_id===state.user.id);const seen=new Set(),list=[];for(const r of rows){if(seen.has(r.student_id))continue;const s=studentById(r.student_id);if(s){seen.add(r.student_id);list.push({...s,_caseloadRow:r})}}state.caseloadStudents=list;renderCaseloadStudentSwitch();renderCaseload();renderHomeCaseload()}
   async function refreshReferences(){state.students=await safe(()=>sb.from('students').select('*').order('display_label'));state.caseloadRows=await safe(()=>sb.from('provider_caseloads').select('*').eq('status','active'));deriveCaseload();renderDirectory();renderStudentSearch();await loadHome()}
-  async function loadHome(){const start=new Date();start.setDate(1);start.setHours(0,0,0,0);const end=new Date(start);end.setMonth(end.getMonth()+1);const [actions,reqs,logs,comp,todaySessions]=await Promise.all([safe(()=>sb.from('provider_action_items').select('*').in('status',['open','in_progress'])),safe(()=>sb.from('student_service_requirements').select('*').eq('active',true)),safe(()=>sb.from('service_delivery_logs').select('*').gte('service_date',localISO(start)).lt('service_date',localISO(end))),safe(()=>sb.from('provider_monthly_compliance').select('*').order('month_start',{ascending:false}).limit(1)),safe(()=>sb.from('compass_program_sessions').select('id,session_date').eq('session_date',todayISO()).is('deleted_at',null))]);$('homeCaseloadCount').textContent=state.caseloadStudents.length;const myStudentIds=homeScopeIds();$('homeActionCount').textContent=actions.filter(t=>String(t.provider_user_id||'')===String(state.user?.id||'')||(!t.provider_user_id&&myStudentIds.has(t.student_id))).length;const delivered=logs.reduce((a,x)=>a+Number(x.minutes_delivered||0),0),required=reqs.reduce((a,x)=>a+Number(x.monthly_required_minutes||0),0);$('homeServiceCount').textContent=delivered+' / '+required;$('homeCompliance').textContent=comp[0]?.compliance_percent!=null?Math.round(Number(comp[0].compliance_percent))+'%':'—';$('homeComplianceDesc').textContent=comp[0]?.status?roleName(comp[0].status):'Not calculated';await updateCaseloadInsights();renderHomeInsights();renderHomeCaseload();renderSchedules();await renderHomePerformance()}
+  async function loadHome(){const start=new Date();start.setDate(1);start.setHours(0,0,0,0);const end=new Date(start);end.setMonth(end.getMonth()+1);const [actions,reqs,logs,comp,todaySessions]=await Promise.all([safe(()=>sb.from('provider_action_items').select('*').in('status',['open','in_progress'])),safe(()=>sb.from('student_service_requirements').select('*').eq('active',true)),safe(()=>sb.from('service_delivery_logs').select('*').gte('service_date',localISO(start)).lt('service_date',localISO(end))),safe(()=>sb.from('provider_monthly_compliance').select('*').order('month_start',{ascending:false}).limit(1)),safe(()=>sb.from('compass_program_sessions').select('id,session_date').eq('session_date',todayISO()).is('deleted_at',null))]);$('homeCaseloadCount').textContent=state.caseloadStudents.length;const myStudentIds=homeScopeIds();state.homeOpenTasks=actions.filter(t=>String(t.provider_user_id||'')===String(state.user?.id||'')||(!t.provider_user_id&&myStudentIds.has(t.student_id))).length;renderHomeAttention();const delivered=logs.reduce((a,x)=>a+Number(x.minutes_delivered||0),0),required=reqs.reduce((a,x)=>a+Number(x.monthly_required_minutes||0),0);$('homeServiceCount').textContent=delivered+' / '+required;$('homeCompliance').textContent=comp[0]?.compliance_percent!=null?Math.round(Number(comp[0].compliance_percent))+'%':'—';$('homeComplianceDesc').textContent=comp[0]?.status?roleName(comp[0].status):'Not calculated';await updateCaseloadInsights();renderHomeInsights();renderHomeCaseload();renderSchedules();await renderHomePerformance()}
   function renderHomeInsights(){
     [['caseReviews','homeReviewsCount'],['caseAssessments','homeAssessmentsCount'],['casePlans','homePlansCount']].forEach(([from,to])=>{
       const source=$(from),target=$(to);if(source&&target)target.textContent=source.textContent||'—';
@@ -2865,11 +2924,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   let compassRoleFilter='all',compassRoleExpanded=false;
   function compassUnifiedRoleItems(goals,assessments){
     const today=todayISO(),future=new Date();future.setDate(future.getDate()+30);const cutoff=localISO(future),items=[];
-    const fmt=d=>d?fmtDate(d):'Not scheduled';
+    const fmt=d=>d?compassShortDay(d,true):'Not scheduled';
     goals.forEach(g=>{
       const reasons=[];let priority=8,date='9999-12-31';
-      if(g.review_date&&g.review_date<=today){reasons.push('IEP review overdue / due today ('+fmt(g.review_date)+')');priority=0;date=g.review_date}
-      else if(g.review_date&&g.review_date<=cutoff){reasons.push('IEP review approaching ('+fmt(g.review_date)+')');priority=1;date=g.review_date}
+      if(g.review_date&&g.review_date<=today){reasons.push(g.review_date<today?'IEP review overdue (due '+fmt(g.review_date)+')':'IEP review due today');priority=0;date=g.review_date}
+      else if(g.review_date&&g.review_date<=cutoff){reasons.push('IEP review due '+fmt(g.review_date));priority=1;date=g.review_date}
       if(g.baseline_percent==null){reasons.push('Baseline not recorded');priority=Math.min(priority,3)}
       if(!g.review_date){reasons.push('Review date not scheduled');priority=Math.min(priority,5)}
       if(g.target_percent==null){reasons.push('Numeric target missing');priority=Math.min(priority,6)}
@@ -2889,30 +2948,59 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     items.sort((a,b)=>a.priority-b.priority||a.date.localeCompare(b.date)||a.student.localeCompare(b.student)||a.title.localeCompare(b.title)||a.key.localeCompare(b.key));
     return items;
   }
+  let compassOpenGroups=null;
+  function compassShortDay(v,withYear){const p=String(v||'').slice(0,10).split('-').map(Number);if(p.length<3||p.some(n=>!Number.isFinite(n)))return String(v||'');const d=new Date(p[0],p[1]-1,p[2]);return d.toLocaleDateString([],withYear&&p[0]!==new Date().getFullYear()?{month:'short',day:'numeric',year:'numeric'}:{month:'short',day:'numeric'})}
+  function homeReviewSignals(){const {goals}=compassAssignedRecords(),today=todayISO(),f=new Date();f.setDate(f.getDate()+30);const cutoff=localISO(f);return{goals:goals.length,overdue:goals.filter(g=>g.review_date&&g.review_date<today).length,due:goals.filter(g=>g.review_date&&g.review_date<=cutoff).length,baseline:goals.filter(g=>g.baseline_percent==null).length}}
+  function renderHomeAttention(){
+    const r=homeReviewSignals(),tasks=Number(state.homeOpenTasks||0),reviews=compassHasEvidenceTools()?r.due:0,n=(c,w)=>c+' '+w+(c===1?'':'s');
+    const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
+    set('homeActionCount',String(reviews+tasks));
+    set('homeActionDetail',!reviews?(tasks?n(tasks,'open task'):'Nothing due right now'):!tasks?'IEP goal reviews due or overdue':n(reviews,'IEP review')+' · '+n(tasks,'task'));
+    set('homeBaselineCount',String(r.baseline));
+    set('homeBaselineDetail',r.goals?'Of '+n(r.goals,'active IEP goal'):'No active IEP goals');
+    const row=$('homeReviewAgendaRow'),agenda=$('homeReviewAgenda');if(!row||!agenda)return;
+    row.hidden=!compassHasEvidenceTools();
+    agenda.innerHTML=r.due?'<b>'+r.due+'</b> due or overdue'+(r.overdue?' · <b>'+r.overdue+'</b> already overdue':'')+' · <button type="button" class="link-btn" data-home-reviews>See priorities</button>':'No IEP goal reviews due in the next 30 days.';
+  }
+  function compassPriorityGroups(list){const map=new Map();list.forEach(x=>{if(!map.has(x.studentId))map.set(x.studentId,{studentId:x.studentId,student:x.student,items:[]});map.get(x.studentId).items.push(x)});return[...map.values()]}
+  function compassPriorityGroupHtml(g){
+    const items=g.items,goals=items.filter(x=>x.type==='iep'),fbas=items.filter(x=>x.type==='assessment');
+    const overdue=items.filter(x=>x.flag==='Overdue'),soon=items.filter(x=>x.flag==='Due Soon'),today=todayISO();
+    const noBase=goals.filter(x=>x.reason.includes('Baseline not recorded')).length,plural=(c,w)=>c+' '+w+(c===1?'':'s');
+    const parts=[];if(goals.length)parts.push(plural(goals.length,'IEP goal'));if(overdue.length)parts.push(overdue.length+' overdue');else if(soon.length)parts.push(soon.length+' due soon');if(noBase)parts.push(noBase+' missing a baseline');if(fbas.length)parts.push(plural(fbas.length,'FBA'));
+    const firstDate=list=>list.map(x=>x.date).filter(d=>d&&d<'9999').sort()[0];
+    let tone='iep',pill='Missing info';
+    if(overdue.length){tone='overdue';const d=firstDate(overdue);pill=d?(d<today?'Overdue · due '+compassShortDay(d):'Due today'):'Overdue'}
+    else if(soon.length){tone='soon';const d=firstDate(soon);pill=d?'Due '+compassShortDay(d):'Due soon'}
+    else if(fbas.length&&!goals.length){tone='assessment';pill=fbas.some(x=>x.flag==='Review')?'Needs review':'FBA in progress'}
+    const statusKey=x=>x.flag==='Overdue'||x.flag==='Due Soon'?x.flag+x.date:'';
+    const mixed=new Set(goals.map(statusKey)).size>1;
+    const chip=x=>{const tags=[];
+      if(x.type==='iep'){
+        if(mixed&&x.flag==='Overdue')tags.push(['overdue',x.date<today?'Overdue':'Due today']);else if(mixed&&x.flag==='Due Soon')tags.push(['soon','Due '+compassShortDay(x.date)]);
+        if(x.reason.includes('Baseline not recorded'))tags.push(['warn','No baseline']);if(x.reason.includes('Review date not scheduled'))tags.push(['warn','No review date']);if(x.reason.includes('Numeric target missing'))tags.push(['warn','No target']);
+      }else tags.push([x.flag==='Overdue'?'overdue':x.flag==='Due Soon'?'soon':'assessment',x.flag==='Review'?'Needs review':x.flag==='FBA'?'In progress':x.flag]);
+      const action=x.type==='iep'?'data-role-goal="'+esc(x.studentId)+'" data-role-goal-id="'+esc(x.key.slice(5))+'"':'data-role-fba="'+esc(x.studentId)+'" data-role-fba-id="'+esc(x.recordId)+'"';
+      return '<button class="crf-goal-chip" type="button" '+action+' title="'+esc(x.reason)+'"><span>'+esc(x.title)+'</span>'+tags.map(t=>'<em class="'+t[0]+'">'+esc(t[1])+'</em>').join('')+'</button>'};
+    const open=compassOpenGroups&&compassOpenGroups.has(g.studentId);
+    return '<details class="crf-group" data-student="'+esc(g.studentId)+'"'+(open?' open':'')+'><summary><span class="crf-av '+tone+'">'+esc(initials(g.student))+'</span><span class="crf-who"><strong>'+esc(g.student)+'</strong><small>'+esc(parts.join(' · '))+'</small></span><span class="crf-pill '+tone+'">'+esc(pill)+'</span><span class="crf-caret" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="crf-chips">'+items.map(chip).join('')+'</div></details>';
+  }
   function renderRoleFocus(){
+    renderHomeAttention();
     const panel=$('compassRoleFocus');if(!panel)return;
     if(!compassIsManagerRole()&&!compassIsBcbaRole()&&!compassIsSpedRole()){panel.hidden=true;return}
     panel.hidden=false;
     const {goals,assessments}=compassAssignedRecords(),future=new Date();future.setDate(future.getDate()+30);const cutoff=localISO(future);
-    const baselineMissing=goals.filter(g=>g.baseline_percent==null).length;
-    const reviewsDue=goals.filter(g=>g.review_date&&g.review_date<=cutoff).length;
-    const fba=assessments.filter(a=>['fba','fba_bip_data','functional_behavior_assessment'].includes(a.assessment_type));
-    const fbaInProgress=fba.filter(a=>!['completed','cancelled','discontinued'].includes(assessmentStatus(a))).length;
-    $('compassRoleFocusTitle').textContent='Student Support & Progress';
-    $('compassRoleFocusDesc').textContent='IEP goals, behavioral assessments, clinical reviews, and student priorities in one place';
-    $('compassRoleMetrics').innerHTML=compassMetric('Active IEP Goals',goals.length,'Across assigned students')+compassMetric('Baselines Missing',baselineMissing,'Goals without recorded baseline')+compassMetric('Reviews Due',reviewsDue,'IEP reviews within 30 days or overdue')+compassMetric('FBAs in Progress',fbaInProgress,'Open functional behavior assessments');
     const list=compassUnifiedRoleItems(goals,assessments);
     const filtered=list.filter(x=>compassRoleFilter==='all'||x.type===compassRoleFilter);
-    const limit=compassRoleExpanded?50:8;
-    $('compassRoleItems').innerHTML=filtered.length?filtered.slice(0,limit).map(x=>{
-      const action=x.type==='iep'?'data-role-goal="'+esc(x.studentId)+'" data-role-goal-id="'+esc(x.key.slice(5))+'"':'data-role-fba="'+esc(x.studentId)+'" data-role-fba-id="'+esc(x.recordId)+'"';
-      return '<button class="crf-item" type="button" '+action+'><div class="crf-item-main"><strong>'+esc(x.student)+'</strong><span>'+esc(x.title)+'</span><small>'+esc(x.reason)+'</small></div><span class="crf-item-tag '+(x.flag==='Overdue'?'overdue':x.flag==='Due Soon'?'soon':x.type==='assessment'?'assessment':'iep')+'">'+esc(x.flag)+'</span></button>';
-    }).join(''):'<div class="crf-empty">No outstanding '+(compassRoleFilter==='all'?'IEP or assessment':compassRoleFilter==='iep'?'IEP':'assessment')+' priorities for assigned students.</div>';
-    $('compassRoleQueueCount').textContent=filtered.length+' item'+(filtered.length===1?'':'s');
+    const groups=compassPriorityGroups(filtered),limit=compassRoleExpanded?groups.length:4;
+    if(compassOpenGroups===null){compassOpenGroups=new Set(groups.length?[groups[0].studentId]:[])}
+    $('compassRoleItems').innerHTML=groups.length?groups.slice(0,limit).map(compassPriorityGroupHtml).join(''):'<div class="crf-empty">No outstanding '+(compassRoleFilter==='all'?'IEP or assessment':compassRoleFilter==='iep'?'IEP':'assessment')+' priorities for assigned students.</div>';
+    $('compassRoleQueueCount').textContent=filtered.length+' item'+(filtered.length===1?'':'s')+' · '+groups.length+' student'+(groups.length===1?'':'s');
     $('compassRoleFilters').querySelectorAll('[data-role-filter]').forEach(button=>{const selected=button.dataset.roleFilter===compassRoleFilter;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected))});
-    const more=$('compassRoleShowMore');more.hidden=filtered.length<=8;
-    more.textContent=compassRoleExpanded?'Show fewer priorities':'Show more priorities ('+(filtered.length-8)+' remaining)';
-    $('compassRoleCaveat').textContent=compassRoleExpanded&&filtered.length>50?'Showing the first 50 priorities. Open My Caseload or Assessments for more records. Clinical sign-off remains BCBA-only.':'Only assigned students appear here. IEP progress review and BCBA clinical sign-off remain distinct professional actions.';
+    const more=$('compassRoleShowMore');more.hidden=groups.length<=4;
+    more.textContent=compassRoleExpanded?'Show fewer students':'Show all '+groups.length+' students';
+    $('compassRoleCaveat').textContent='Only assigned students appear here. IEP progress review and BCBA clinical sign-off remain distinct professional actions.';
   }
   function compassGoalEvidence(goal){
     const ids=new Set(linkedIds(goal.id)),sessions=(state.sessions||[]).filter(s=>s.selected_goal_id===goal.id&&ids.has(s.student_compass_program_id));
@@ -2989,9 +3077,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     $('printIepEvidenceBtn')?.addEventListener('click',printIEPEvidenceSummary);
     $('clinicalFinalizeBtn')?.addEventListener('click',compassFinalizeFBA);
     $('clinicalReopenBtn')?.addEventListener('click',compassReopenFBA);
+    document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLElement)||!d.classList.contains('crf-group'))return;if(compassOpenGroups===null)compassOpenGroups=new Set();if(d.open)compassOpenGroups.add(d.dataset.student);else compassOpenGroups.delete(d.dataset.student)},true);
     document.addEventListener('click',async e=>{
       const filter=e.target.closest('[data-role-filter]');if(filter&&$('compassRoleFilters')?.contains(filter)){compassRoleFilter=filter.dataset.roleFilter;compassRoleExpanded=false;renderRoleFocus();return}
       if(e.target.closest('#compassRoleShowMore')){compassRoleExpanded=!compassRoleExpanded;renderRoleFocus();return}
+      if(e.target.closest('[data-home-reviews]')){const p=$('compassRoleFocus');if(p&&!p.hidden)p.scrollIntoView({behavior:'smooth',block:'start'});else showPage('iep-goals');return}
       const goal=e.target.closest('[data-role-goal]');if(goal&&homeScopeIds().has(goal.dataset.roleGoal)){await openStudent(goal.dataset.roleGoal);showProfileTab('goals');return}
       const fba=e.target.closest('[data-role-fba]');if(fba&&homeScopeIds().has(fba.dataset.roleFba)){
         const rec=state.globalAssessments.find(a=>a.id===fba.dataset.roleFbaId&&a.student_id===fba.dataset.roleFba);
@@ -3715,7 +3805,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     $('homeDeadlineOverdue').textContent=String(overdue);$('homeDeadlineSoon').textContent=String(soon);$('homeDeadlineOnTrack').textContent=String(ontrack);
     const green=total?100*ontrack/total:0,orange=total?100*soon/total:0;
     $('homeDeadlineDonut').style.background=total?'conic-gradient(#12b878 0 '+green+'%,#ffad22 '+green+'% '+(green+orange)+'%,#ed3e57 '+(green+orange)+'% 100%)':'conic-gradient(#e2eaf3 0 100%)';
-    $('homeDeadlineNote').textContent=undated?undated+' active task(s) without a due date are excluded from the chart.':'Based on active assigned tasks with due dates; not a formal compliance score.';
+    $('homeDeadlineNote').textContent=undated?undated+' active task(s) without a due date are excluded from the chart.':'Open tasks with due dates. IEP goal reviews are counted in Needs Attention.';
   }
   function renderHomeRecent(){
     const el=$('homeRecentWork');if(!el)return;
@@ -3830,15 +3920,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const now=new Date(),tomorrow=new Date(now),end=new Date(now.getTime()+7*86400000);
     const today=todayISO();
     $('homeCurrentDate').textContent=now.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-    $('homeTodayDate').textContent='Your schedule and events for '+now.toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+    $('homeTodayDate').textContent='Today and the next seven days';
     const events=[...state.events].sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));
     const current=events.filter(e=>localISO(e.start_at)===today);
     const upcoming=events.filter(e=>localISO(e.start_at)>today&&new Date(e.start_at)<=end);
     $('todaySchedule').innerHTML=current.slice(0,12).map(e=>homeEventRow(e,false)).join('')||'<div class="v4-empty">No events scheduled today.</div>';
-    $('weekSchedule').innerHTML=upcoming.slice(0,7).map(e=>homeEventRow(e,true)).join('')||'<div class="v4-empty">No events scheduled over the next seven days.</div>';
+    $('weekSchedule').innerHTML=upcoming.slice(0,7).map(e=>homeEventRow(e,true)).join('')||'<div class="v4-empty">No events in the next seven days.</div>';
   }
   function calendarEventHtml(e){const student=eventStudentName(e)||'General';return`<button type="button" class="cal-event" data-event-id="${e.id}" title="${esc(student+' — '+e.title)}"><span class="cal-event-student">${esc(student)}</span><span class="cal-event-title">${esc(e.title)}</span></button>`}
-  function renderCalendarInto(titleId,gridId){const d=new Date(state.calendarDate.getFullYear(),state.calendarDate.getMonth(),1),title=$(titleId),g=$(gridId);if(!title||!g)return;title.textContent=d.toLocaleDateString(undefined,{month:'long',year:'numeric'});g.innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="cal-head">${x}</div>`).join('');const first=new Date(d);first.setDate(1-first.getDay());for(let i=0;i<42;i++){const day=new Date(first);day.setDate(first.getDate()+i);const iso=[day.getFullYear(),String(day.getMonth()+1).padStart(2,'0'),String(day.getDate()).padStart(2,'0')].join('-'),ev=state.events.filter(e=>localISO(e.start_at)===iso),el=document.createElement('div');el.className='cal-day'+(day.getMonth()!==d.getMonth()?' other':'')+(iso===todayISO()?' today':'');el.dataset.date=iso;el.innerHTML=`<div class="cal-num">${day.getDate()}</div>`+ev.slice(0,4).map(calendarEventHtml).join('');g.appendChild(el)}}
+  function renderCalendarInto(titleId,gridId){const d=new Date(state.calendarDate.getFullYear(),state.calendarDate.getMonth(),1),title=$(titleId),g=$(gridId);if(!title||!g)return;title.textContent=d.toLocaleDateString(undefined,{month:'long',year:'numeric'});g.innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="cal-head">${x}</div>`).join('');const first=new Date(d);first.setDate(1-first.getDay());const cells=gridId==='homeCalendarGrid'?Math.ceil((d.getDay()+new Date(d.getFullYear(),d.getMonth()+1,0).getDate())/7)*7:42;for(let i=0;i<cells;i++){const day=new Date(first);day.setDate(first.getDate()+i);const iso=[day.getFullYear(),String(day.getMonth()+1).padStart(2,'0'),String(day.getDate()).padStart(2,'0')].join('-'),ev=state.events.filter(e=>localISO(e.start_at)===iso),el=document.createElement('div');el.className='cal-day'+(day.getMonth()!==d.getMonth()?' other':'')+(iso===todayISO()?' today':'');el.dataset.date=iso;el.innerHTML=`<div class="cal-num">${day.getDate()}</div>`+ev.slice(0,4).map(calendarEventHtml).join('');g.appendChild(el)}}
   function showTodayInHomeCalendar(){const g=$('homeCalendarGrid'),sc=g?g.parentElement:null;if(!sc||!sc.classList.contains('home-calendar-scroll')||sc.scrollWidth<=sc.clientWidth+1)return;const t=g.querySelector('.cal-day.today');if(!t)return;sc.scrollLeft=Math.max(0,t.getBoundingClientRect().left-g.getBoundingClientRect().left-(sc.clientWidth-t.offsetWidth)/2)}
   function renderCalendar(){renderCalendarInto('homeCalendarTitle','homeCalendarGrid');showTodayInHomeCalendar()}
   function showPage(name,push=true){if(state.profile?.role==='view_only')return;if(name==='calendar')name='home';if(name==='student-search'||name==='student-directory')name='students';const p=$('page-'+name);if(!p)return;const siblings=p.parentElement?Array.from(p.parentElement.children).filter(el=>el.id&&el.id.startsWith('page-')):[];const candidates=new Set([...qsa('.page'),...siblings]);const home=$('page-home');if(home)candidates.add(home);candidates.forEach(page=>{const active=page===p;page.classList.toggle('active',active);page.hidden=!active;if(active){page.style.removeProperty('display')}else{page.style.setProperty('display','none','important')}});document.body.dataset.compassPage=name;document.body.classList.toggle('compass-home-active',name==='home');qsa('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));const additionalNav=$('compassAdditionalNav'),additionalToggle=$('compassAdditionalToggle');if(additionalNav&&['offline-programs','sessions','settings','admin-users'].includes(name)){additionalNav.hidden=false;if(additionalToggle)additionalToggle.setAttribute('aria-expanded','true')}if(push)location.hash=name;$('sidebar').classList.remove('open');window.scrollTo({top:0});if(name==='students')renderDirectory();if(name==='programs'&&!state.offlineMode&&state.user&&!state.programCatalog.length)void reloadProgramCatalog();if(name==='data-collection')loadDataCollection();if(name==='offline-programs')renderOfflinePage();if(name==='home')showTodayInHomeCalendar()}
@@ -4585,7 +4675,7 @@ $('printProfileBtn').addEventListener('click',async()=>{
   $('syncOfflineFromProgramsBtn')?.addEventListener('click',syncOfflineSessions);
   window.addEventListener('online',async()=>{updateConnectionUI();await updateOfflineBadges();toast('Connection restored. Offline sessions are ready to sync.')});
   window.addEventListener('offline',()=>{updateConnectionUI();toast('COMPASS is offline. Downloaded Program Lists can continue running.','error')});
-  $('homeCalendarPrev')?.addEventListener('click',()=>{state.calendarDate=new Date(state.calendarDate.getFullYear(),state.calendarDate.getMonth()-1,1);renderCalendar()});$('homeCalendarNext')?.addEventListener('click',()=>{state.calendarDate=new Date(state.calendarDate.getFullYear(),state.calendarDate.getMonth()+1,1);renderCalendar()});$('homeCalendarToday')?.addEventListener('click',()=>{state.calendarDate=new Date();renderCalendar()});$('homeCalendarGrid')?.addEventListener('dblclick',e=>{const d=e.target.closest('.cal-day');if(d&&!e.target.closest('[data-event-id]'))openEventModal(d.dataset.date)});$('homeAddEventBtn')?.addEventListener('click',()=>openEventModal());$('homeCalendarAddEvent')?.addEventListener('click',()=>openEventModal());
+  $('homeCalendarPrev')?.addEventListener('click',()=>{state.calendarDate=new Date(state.calendarDate.getFullYear(),state.calendarDate.getMonth()-1,1);renderCalendar()});$('homeCalendarNext')?.addEventListener('click',()=>{state.calendarDate=new Date(state.calendarDate.getFullYear(),state.calendarDate.getMonth()+1,1);renderCalendar()});$('homeCalendarToday')?.addEventListener('click',()=>{state.calendarDate=new Date();renderCalendar()});$('homeCalendarGrid')?.addEventListener('click',e=>{const d=e.target.closest('.cal-day');if(d&&!e.target.closest('[data-event-id]'))openEventModal(d.dataset.date)});$('homeAddEventBtn')?.addEventListener('click',()=>openEventModal());$('homeCalendarAddEvent')?.addEventListener('click',()=>openEventModal());
   $('programDetailsForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!state.programSelected||!canManagePrograms())return});
   $('previewProgramBtn')?.addEventListener('click',()=>{if(state.programSelected)openCatalogProgram(state.programSelected.id)});
   document.addEventListener('change',async e=>{if(e.target.matches('[data-program-status]')){const {error}=await sb.from('student_compass_programs').update({status:e.target.value}).eq('id',e.target.dataset.programStatus);if(error)toast(error.message,'error');else{toast('Program status updated.');await loadStudentProfile()}}if(e.target.matches('[data-program-goal]')){const v=Math.max(0,Math.min(100,Number(e.target.value||0))),{error}=await sb.from('student_compass_programs').update({goal_percentage:v}).eq('id',e.target.dataset.programGoal);if(error)toast(error.message,'error');else toast('Program goal updated.')}});

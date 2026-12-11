@@ -63,7 +63,7 @@ console.log('COMPASS_ROLE_CLINICAL_AND_IEP_EVIDENCE_LOGIC_PASS');
 
 assert(!compassSource.includes('id="compassRoleViewSwitch"'),'Legacy SPED / BCBA role toggle must be removed');
 assert(!compassSource.includes('data-role-view='),'Legacy role switch handlers must be removed');
-assert(compassSource.includes('Student Support &amp; Progress'),'Shared workspace title must be visible');
+assert(compassSource.includes('<h3>Student Support Priorities</h3>'),'Shared priorities heading must be visible');
 assert.equal((compassSource.match(/data-role-filter="(?:all|iep|assessment)"/g)||[]).length,3,
  'One combined queue must have three filters, not separate role views');
 assert(compassSource.includes('id="compassRoleQueueCount"'),'Priorities need a visible total count');
@@ -164,10 +164,10 @@ console.log('COMPASS_UNIFIED_SPED_BCBA_QUEUE_PASS');
        search:!!root.querySelector('#homeGlobalSearch'),headerAction:!!root.querySelector('#quickRunBtn'),
        styleLoaded:getComputedStyle(metricCards[0]).display==='flex',
        root:rect(root),viewport:innerWidth,
-       topGridCols:getComputedStyle(root.querySelector('.v4-top-grid')).gridTemplateColumns.split(' ').filter(Boolean).length
+       scheduleCols:getComputedStyle(root.querySelector('.v4-schedule .v4-today-body')).gridTemplateColumns.split(' ').filter(Boolean).length
      };
    });
-   assert.deepEqual(homeAudit.homeCards,['ACTIVE STUDENTS','NEEDS ATTENTION','UPCOMING REVIEWS','ASSESSMENTS IN PROGRESS']);
+   assert.deepEqual(homeAudit.homeCards,['ACTIVE STUDENTS','NEEDS ATTENTION','BASELINES MISSING','ASSESSMENTS']);
    assert.deepEqual(homeAudit.actions,['run','assessment','notes','data']);
    assert.equal(homeAudit.perfCount,4,'All four instructional metric cards must be shown');
    assert.equal(homeAudit.duplicateRoster,false,'Home must not repeat the My Caseload student roster');
@@ -175,7 +175,7 @@ console.log('COMPASS_UNIFIED_SPED_BCBA_QUEUE_PASS');
    assert(homeAudit.search&&homeAudit.headerAction&&homeAudit.date,'Header search, session action, and local date must exist');
    assert(homeAudit.styleLoaded,'Dedicated Home CSS must load');
    assert(homeAudit.calendarBounds.width>180,'The live mini calendar must have usable width');
-   assert(homeAudit.topGridCols===2,'Wide desktop Home should show calendar and week panel side by side');
+   assert(homeAudit.scheduleCols===2,'Wide desktop Home should show the agenda and calendar side by side');
    assert(homeAudit.root.right<=width+10,'Home must not extend off the right edge');
    console.log('COMPASS_HOME_V4_SMOKE_PASS '+JSON.stringify({width,homeAudit}));
 
@@ -183,14 +183,14 @@ console.log('COMPASS_UNIFIED_SPED_BCBA_QUEUE_PASS');
    const combinedAudit=await page.evaluate(()=>{
      const root=document.querySelector('#compassRoleFocus');
      const filters=[...root.querySelectorAll('[data-role-filter]')].map(b=>b.dataset.roleFilter);
-     const title=root.querySelector('#compassRoleFocusTitle')?.textContent.trim();
+     const title=root.querySelector('.crf-queue-head h3')?.textContent.trim();
      const noRoleSwitch=!root.querySelector('#compassRoleViewSwitch');
      const hasQueue=!!root.querySelector('#compassRoleItems')&&!!root.querySelector('#compassRoleQueueCount');
      const showMore=!!root.querySelector('#compassRoleShowMore');
      const rbtRunnerAvailable=!!document.querySelector('#runStudentProgramsBtn');
      return{title,filters,noRoleSwitch,hasQueue,showMore,rbtRunnerAvailable};
    });
-   assert.equal(combinedAudit.title,'Student Support & Progress');
+   assert.equal(combinedAudit.title,'Student Support Priorities');
    assert.deepEqual(combinedAudit.filters,['all','iep','assessment']);
    assert(combinedAudit.noRoleSwitch&&combinedAudit.hasQueue&&combinedAudit.showMore,
      'Unified Student Support should replace the old role tabs and expose one queue');
