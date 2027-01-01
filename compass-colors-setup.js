@@ -187,34 +187,268 @@
     blank.forEach(n=>{n.nodeValue=' '});
   }
 
-  /* Colors shows setup fields in two columns; some programs squeeze five or six into a row. */
-  const FIELD='select,input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea';
-  function twoColumns(body){
-    /* Inline rules, so they win over each program's own column styles. "display" is only read, never forced. */
-    const set=(n,o)=>Object.entries(o).forEach(([k,v])=>n.style.setProperty(k,v,'important'));
-    const single=c=>c.matches(FIELD)||$$(FIELD,c).length===1||(!$(FIELD,c)&&$$('input[type=checkbox]',c).length===1);
-    const apply=()=>{
-      $$('div,section,fieldset,form',body).forEach(box=>{
-        const display=getComputedStyle(box).display,kids=Array.from(box.children);
-        if(!/grid|flex/.test(display))return;
-        if(!box.classList.contains('cc-two')&&kids.filter(single).length<3)return;
-        box.classList.add('cc-two');
-        const grid=display.includes('grid');
-        set(box,{'min-width':'0','max-width':'100%'});
-        set(box,grid?{'grid-template-columns':'repeat(2,minmax(0,1fr))','grid-template-areas':'none',gap:'11px','align-items':'start'}
-          :{'flex-direction':'row','flex-wrap':'wrap',gap:'11px','align-items':'flex-start'});
-        kids.forEach(c=>{
-          const wide=!single(c)&&c.tagName!=='LABEL';
-          set(c,{'min-width':'0',width:'auto','max-width':'100%',margin:'0'});
-          set(c,grid?{'grid-area':wide?'auto / 1 / auto / -1':'auto / auto / auto / auto'}:{flex:wide?'0 0 100%':'0 0 calc(50% - 6px)'});
-        });
-      });
-      $$('button',body).filter(b=>/^[▾▸▼▲⌄›]+$/.test(label(b))).forEach(b=>b.classList.add('cc-own-gone'));
+  /* ----- every setup screen shows Colors' boxes, in Colors' order -----
+     The program's own fields are only re-ordered on screen. A box the program has no setting for
+     says "Not used"; settings Colors does not have follow under "Program Options". */
+  const SLOTS=[['benchmark','Benchmark'],['target','Target'],['chain','DTI Chain'],['skill','Skill Type'],['scoring','Scoring Mode'],['array','Array Size'],
+    ['distractor','Custom Distractor'],['goal','IEP Goal'],['mastery','Mastery %'],['materials','Materials'],['mode','Teaching Mode'],['trials','Trials per Run'],
+    ['days','Mastery Days'],['minopp','Min Opportunities / Day'],['circuit','Circuit']];
+  const BY_LABEL={benchmark:/^benchmark( group)?$/i,target:/^(target( \/ short-term goal)?|target skill|starting situation)$/i,chain:/^dti chain$/i,
+    skill:/^(skill type( \/ response)?|skill demonstration( type)?|communication mode|communication modality|response mode|skill)$/i,scoring:/^scoring( mode)?$/i,
+    array:/^(array size|choice array( size)?|choices \/ array size|answer choices)$/i,distractor:/^(custom distractor|distractor( pool)?)$/i,goal:/^iep goal/i,
+    mastery:/^(mastery( ?%| criterion.*)?|suggested mastery.*)$/i,materials:/^(materials|practice materials)$/i,mode:/^(teaching mode|teaching format)$/i,
+    trials:/^(trials per run|trials|trials per session|trials \/ opportunities|opportunities \/ trials|number of opportunities)$/i,
+    days:/^(mastery days|distinct mastery days|trials to mastery)$/i,minopp:/^min\.? opportunities( \/ day)?$/i,circuit:/^circuit( \/ probe)?$/i};
+  const BY_ID={benchmark:/^(?!compassV251)(.*benchmark(select)?|bench|benchsel)$/i,target:/^(targetSelect|setupTarget|target|targetSel|frTarget|piTarget|sdTarget)$/,
+    chain:/^(chainSelect|setupChain|chain|chainSel|frChain|dtiChain|wpV4Chain)$/,skill:/^(skillSelect|setupSkillType|skillType|skill|setupSkill)$/,
+    scoring:/^(scoringSelect|setupScoring|scoring|scoringMode|phScoring)$/,array:/^(arraySize|setupArray|array)$/,
+    distractor:/^(distractorSelect|customDistractor|useCustomDistractor|distractor|distractorSel|distractorType|setupDistractors|setupCauseEffectDistractor|wpV4Distractors)$/,
+    goal:/^(goalSelect|setupIepGoal|iepGoal|iep|setupIep|goal|hvGoal|iepSel|phGoal|daGoal|setupGoal)$/,mastery:/^(masterySelect|setupMastery|mastery|phMastery|daMastery|masterySel)$/,
+    materials:/^(materialSelect|hvMaterials)$/,mode:/^hvMode$/,trials:/^(trialsSelect|hvTrials|sdTrials|trialCount|piTrials)$/,
+    days:/^(masteryTrialsSelect|hvDays)$/,minopp:/^(minOpportunitiesSelect|hvMinimum)$/,circuit:/^(circuitSelect|hvCircuit|compassV251ProbeMode)$/};
+  /* Only names that mean exactly the same thing are changed to Colors' wording. */
+  const SAME={'skill':'Skill Type','skill demonstration':'Skill Type','skill demonstration type':'Skill Type','skill type':'Skill Type','scoring':'Scoring Mode','scoring mode':'Scoring Mode',
+    'answer choices':'Array Size','choice array':'Array Size','choices / array size':'Array Size','array size':'Array Size','distractor':'Custom Distractor',
+    'mastery':'Mastery %','mastery %':'Mastery %','mastery criterion':'Mastery %','mastery criterion (%)':'Mastery %','trials':'Trials per Run','trials per session':'Trials per Run',
+    'trials per run':'Trials per Run','dti chain':'DTI Chain','iep goal':'IEP Goal','distinct mastery days':'Mastery Days','benchmark group':'Benchmark',
+    'circuit / probe':'Circuit','practice materials':'Materials','opportunities':'Min Opportunities / Day'};
+  const CONTROL='select,input:not([type=hidden]):not([type=submit]):not([type=button]),textarea';
+  const tick=n=>n.matches('input[type=checkbox],input[type=radio]');
+
+  /* The box that holds one control together with its name. */
+  function wrapperOf(control,form){
+    let w=control;
+    while(w.parentElement&&w.parentElement!==form){
+      const p=w.parentElement,inside=$$(CONTROL,p);
+      const pair=inside.length===2&&inside.filter(i=>i.type==='checkbox').length===1&&inside.some(i=>i.tagName==='SELECT');
+      const ticks=inside.length>1&&inside.every(tick)&&tick(control);
+      if(!(inside.length===1||pair||ticks))break;
+      if(p.tagName==='DETAILS'||$('h1,h2,h3,h4,h5,h6,summary',p)||p.children.length>4&&!ticks)break;
+      w=p;
+    }
+    if(w!==control)return w;
+    const box=el('div','cc-wrap'),named=control.id&&$('label[for="'+control.id+'"]',form);
+    const before=named||(control.previousElementSibling?.tagName==='LABEL'?control.previousElementSibling:null);
+    control.parentElement.insertBefore(box,before&&before.parentElement===control.parentElement?before:control);
+    if(before)box.append(before);
+    box.append(control);
+    return box;
+  }
+  /* The words that name a box, as one text node so that only the words change. */
+  function titleNode(box){
+    const own=n=>Array.from(n.childNodes).find(c=>c.nodeType===3&&c.textContent.trim().length>1);
+    const places=(box.tagName==='LABEL'?[box]:[]).concat($$('label,strong,span,b',box));
+    for(const n of places){
+      if(n.closest('select,option,.cc-blank')||$('input[type=checkbox],input[type=radio]',n))continue;
+      const node=own(n);if(node)return node;
+    }
+    return null;
+  }
+  function nameBox(box,slot,fallback){
+    let node=titleNode(box);
+    if(!node){
+      if(box.classList.contains('cc-titled'))return;
+      box.classList.add('cc-titled');box.insertBefore(el('label','',fallback),box.firstChild);return;
+    }
+    const now=clean(node.textContent),saved=node.parentElement;
+    if(saved.dataset.ccWas===now)return; /* the program put its own name back: leave it */
+    const suffix=(now.match(/\s*\((not used|fictional)\)\s*$/i)||[''])[0];
+    const plain=clean(now.slice(0,now.length-suffix.length));
+    const wanted=SAME[plain.toLowerCase()];
+    if(!wanted||wanted===plain)return;
+    saved.dataset.ccWas=now;
+    node.textContent=wanted+(suffix?' '+clean(suffix):'');
+  }
+  function slotOf(control,title){
+    const words=title.replace(/\s*\((not used|fictional)\)\s*$/i,'').replace(/[:*]+$/,'').trim();
+    const byWords=SLOTS.find(([key])=>BY_LABEL[key].test(words));
+    if(byWords)return byWords[0];
+    const byId=SLOTS.find(([key])=>BY_ID[key].test(control.id));
+    return byId?byId[0]:'';
+  }
+  function chainSteps(select){
+    if(!select)return null;
+    const read=s=>{const m=String(s||'').match(/\b[TD]\b(?:\s*[,·\-–→ ]\s*[TD]\b){2,}/);return m?m[0].match(/[TD]/g):null};
+    const option=select.selectedOptions&&select.selectedOptions[0];
+    return read(option&&option.textContent)||read(select.value)||(/^[TD]{3,}$/.test(select.value)?select.value.split(''):null);
+  }
+
+  function uniform(body){
+    const set=(n,k,v)=>{if(n.style.getPropertyValue(k)!==v)n.style.setProperty(k,v,'important')};
+    const mark=(n,cls,on)=>{if(n.classList.contains(cls)!==on)n.classList.toggle(cls,on)};
+    const write=(n,text)=>{if(n.textContent!==text)n.textContent=text};
+    const blanks={},sub=el('div','cc-sub cc-span','Program Options'),squares=el('div','cc-chain cc-span');
+    let form=null,signature='',runs=0;
+
+    /* A program may pin its own pieces to a row or column; on this screen they follow the shared order. */
+    const place=(n,span)=>{set(n,'grid-row','auto');set(n,'grid-column',span?'1 / -1':'auto')};
+    const blank=(key,name)=>{
+      if(!blanks[key]){
+        const box=el('div','cc-field cc-blankfield');box.dataset.ccSlot=key;
+        box.append(el('label','',name),el('div','cc-blank','Not used'));blanks[key]=box;
+      }
+      return blanks[key];
     };
+
+    /* Layout is set on the element itself so a program's own styles cannot undo it. It is lifted before
+       each pass, so that what the program itself hides stays hidden. */
+    const mine=new Map();
+    const lift=()=>{mine.forEach((value,n)=>{if(n.style.display===value)n.style.removeProperty('display')});mine.clear()};
+    const show=(n,value)=>{if(getComputedStyle(n).display==='none'||n.hidden)return;n.style.setProperty('display',value,'important');mine.set(n,value)};
+
+    const notesSay=words=>Array.from(form.children).some(n=>n!==squares&&!n.classList.contains('cc-field')&&words.test(n.textContent));
+
+    function apply(){
+      lift();
+      if(!form||form.parentElement!==body){form=el('div','cc-std');body.insertBefore(form,body.firstChild)}
+      [['display','grid'],['grid-template-columns','repeat(2, minmax(0px, 1fr))'],['grid-template-areas','none'],['grid-template-rows','none'],['grid-auto-flow','row']].forEach(([k,v])=>set(form,k,v));
+      Array.from(body.children).filter(n=>n!==form&&!n.matches('.setup-save-dock,script,style')).forEach(n=>form.append(n));
+
+      const controls=$$(CONTROL,form);
+      form.querySelectorAll('.cc-off').forEach(n=>n.classList.remove('cc-off'));
+      const hidden=n=>{for(;n&&n!==form;n=n.parentElement)if(n.hidden||getComputedStyle(n).display==='none')return true;return false};
+      const boxes=[],seen=new Map();
+      controls.forEach(c=>{
+        const box=wrapperOf(c,form);
+        if(!seen.has(box)){seen.set(box,{box,controls:[]});boxes.push(seen.get(box))}
+        seen.get(box).controls.push(c);
+      });
+
+      /* who sits where */
+      const taken={},extras=[];
+      let probeBench=null;
+      const probing=$('#compassV251ProbeMode',form)?.value==='probe';
+      boxes.forEach(item=>{
+        const main=item.controls.find(c=>c.tagName==='SELECT')||item.controls[0];
+        item.main=main;
+        if(main.id==='compassV251Benchmark'){probeBench=item;return}
+        /* a setting the program keeps in its own fold-out stays there */
+        const fold=item.box.closest('details');
+        if(fold&&form.contains(fold)&&!$(':scope > summary.cc-gone, :scope > summary.cc-own-gone',fold)){item.gone=true;return}
+        item.gone=hidden(item.box)||item.controls.every(c=>hidden(c)&&(!c.closest('label')||hidden(c.closest('label'))));
+        if(item.gone){set(item.box,'order','950');place(item.box,false);if(!item.box.innerText.trim())mark(item.box,'cc-off',true);return}
+        const node=titleNode(item.box);
+        const group=item.controls.length>1&&item.controls.every(tick);
+        const key=group?'':slotOf(main,node?clean(node.textContent):'');
+        item.key=key;
+        if(key&&!taken[key])taken[key]=item;
+        else if(key&&taken[key].main.id==='compassV251ProbeMode'&&main.id!=='compassV251ProbeMode'){extras.push(taken[key]);taken[key]=item}
+        else extras.push(item);
+      });
+      /* a program may use its own word for the benchmark or the target */
+      [['benchmark',/^(program level|level|instructional level|grade level)$/i],['target',/^(question family \/ target|targets|target range)$/i]].forEach(([key,words])=>{
+        if(taken[key])return;
+        const found=extras.find(i=>{const n=titleNode(i.box);return n&&words.test(clean(n.textContent))});
+        if(found){taken[key]=found;extras.splice(extras.indexOf(found),1)}
+      });
+
+      /* flatten the program's own containers so every box shares one two-column grid */
+      const fields=new Set(boxes.map(i=>i.box));
+      const notes=[];
+      const walk=parent=>Array.from(parent.children).forEach(n=>{
+        if(n===sub||n===squares||n.classList.contains('cc-blankfield')||n.matches('script,style,template'))return;
+        if(fields.has(n)){mark(n,'cc-field',true);show(n,'flex');return}
+        const holds=boxes.some(i=>n.contains(i.box));
+        const fold=n.tagName==='DETAILS'&&!$(':scope > summary.cc-gone, :scope > summary.cc-own-gone',n);
+        if(holds&&!fold){mark(n,'cc-flat',true);walk(n);show(n,'contents');return}
+        notes.push(n);
+      });
+      walk(form);
+
+      SLOTS.forEach(([key,name],i)=>{
+        const order=String((i+1)*10),item=taken[key];
+        if(item){
+          set(item.box,'order',order);
+          mark(item.box,'cc-span',false);place(item.box,false);
+          if(item.main.id==='compassV251ProbeMode'){const o=item.main.options[0];if(o&&o.textContent==='Teaching')o.textContent='N/A — Teaching'}
+          nameBox(item.box,key,name);
+          item.controls.filter(c=>!tick(c)).forEach(c=>{if(item.controls.length===1){set(c,'width','100%');set(c,'max-width','100%')}for(let a=c.parentElement;a&&a!==item.box&&item.box.contains(a);a=a.parentElement){set(a,'width','100%');set(a,'max-width','100%')}});
+          if(blanks[key]&&blanks[key].isConnected)blanks[key].remove();
+        }else{
+          const box=blank(key,name);
+          if(box.parentElement!==form)form.append(box);
+          set(box,'order',order);place(box,false);
+        }
+      });
+
+      /* T / D squares under the DTI Chain box */
+      const own=$$('.chain-preview',form).find(n=>$('.chain-preview-heading',n));
+      /* the program's own drawing is kept only when it shows squares, as Colors does */
+      const ownShows=!!own&&body.classList.contains('setup-body')&&!hidden(own)&&$$('*',own).filter(n=>/^[TD]$/.test(n.textContent.trim())&&getComputedStyle(n).backgroundColor!=='rgba(0, 0, 0, 0)').length>=3;
+      $$('.chain-preview',form).forEach(n=>{
+        mark(n,'cc-off',!(ownShows&&n===own));
+        if(ownShows&&n===own){set(n,'order','35');mark(n,'cc-span',true);place(n,true)}
+      });
+      if(ownShows){if(squares.isConnected)squares.remove()}
+      else{
+        const select=taken.chain&&taken.chain.main,steps=chainSteps(select);
+        const text=select?clean(select.selectedOptions?.[0]?.textContent):'';
+        const meaning=notesSay(/D\s*=\s*[a-z -]{0,30}maintenance/i)?'Maintenance':'Distractor';
+        const key=(select?text:'-')+'|'+(steps||[]).join('')+'|'+meaning;
+        if(squares.dataset.key!==key){
+          squares.dataset.key=key;squares.textContent='';
+          const heading=el('div','cc-chain-head');
+          heading.append(el('strong','',!select?'DTI Chain':/default/i.test(text)||select.selectedIndex===0?'Default DTI Chain':'Selected DTI Chain'),
+            el('small','',steps?'T = Target · D = '+meaning+' · '+steps.length+' steps':select?text:'This program does not use a DTI chain'));
+          squares.append(heading);
+          if(steps){const row=el('div','cc-chain-steps');steps.forEach((s,i)=>{const b=el('span','cc-step'+(s==='D'?' is-d':''),s);b.title='Step '+(i+1)+': '+(s==='D'?meaning:'Target');row.append(b)});squares.append(row)}
+        }
+        mark(squares,'cc-muted',!steps);
+        if(squares.parentElement!==form)form.append(squares);
+        set(squares,'order','35');place(squares,true);
+      }
+      if(!taken.trials&&taken.chain)write($('.cc-blank',blanks.trials),'1 complete DTI chain per run');
+      else if(!taken.trials&&blanks.trials)write($('.cc-blank',blanks.trials),'Not used');
+      if(!taken.mode&&blanks.mode)write($('.cc-blank',blanks.mode),'Teaching');
+      if(!taken.circuit&&blanks.circuit)write($('.cc-blank',blanks.circuit),'N/A — Teaching');
+
+      if(probeBench){
+        const box=probeBench.box,node=titleNode(box);
+        /* only asked for when probing; set on the box itself, which the shared grid also does */
+        mark(box,'cc-off',!probing);set(box,'order','160');place(box,false);
+        if(!probing){box.style.setProperty('display','none','important');mine.set(box,'none')}
+        if(node&&clean(node.textContent)==='Benchmark')node.textContent='Probe Benchmark';
+      }
+      const more=extras.filter(i=>!i.gone);
+      if(more.length){if(sub.parentElement!==form)form.append(sub);set(sub,'order','199');place(sub,true)}
+      else if(sub.isConnected)sub.remove();
+      more.forEach((item,i)=>{
+        set(item.box,'order',String(200+i));
+        const wide=item.controls.length>1&&item.controls.every(tick)||!!$('textarea',item.box);
+        mark(item.box,'cc-span',wide);place(item.box,wide);
+      });
+
+      /* whatever is left: summaries and captions Colors does not have are put away */
+      notes.forEach((n,i)=>{
+        if(n.classList.contains('chain-preview'))return;
+        const t=clean(n.textContent);
+        const summary=/(^|\s)setupPreview(\s|$)/.test(n.id)||/^current:/i.test(t);
+        const heading=(/^COMPASS V25\.1/i.test(t)&&t.length<60)||n.matches('.setup-header')||(/^(h[1-6]|strong)$/i.test(n.tagName)&&/^\W*(program )?setup\W*$|individualized setup/i.test(t));
+        const probeHint=n.id==='compassV251ProbeHint'&&!probing;
+        /* a second drawing of the chain: the squares under DTI Chain already show it */
+        const again=!!taken.chain&&!$(CONTROL+',button',n)&&/^(dti chain\b|selected sequence\b|[\w ]{0,20}· dti chain\b)/i.test(t);
+        mark(n,'cc-off',summary||heading||probeHint||again);
+        mark(n,'cc-span',true);place(n,true);set(n,'position','static');
+        set(n,'order',String(900+i));
+      });
+      $$('button',form).filter(b=>/^[▾▸▼▲⌄›]+$/.test(label(b))).forEach(b=>mark(b,'cc-own-gone',true));
+    }
+
+    const watch=new MutationObserver(()=>later());
+    let timer=0;
+    const run=()=>{
+      /* a program that keeps redrawing itself is left alone after a while rather than fought */
+      if(++runs>400){watch.disconnect();return}
+      try{apply()}catch(error){console.error('COMPASS setup screen',error)}
+      watch.takeRecords();
+    };
+    const later=()=>{clearTimeout(timer);timer=setTimeout(run,60)};
     /* A program's own layout caption ("four columns / two rows") no longer describes the screen. */
     $$('*',body).filter(n=>!n.children.length&&/columns?\s*\/\s*\w+ rows/i.test(n.textContent)).forEach(n=>{n.textContent=n.textContent.replace(/\s*[·—-]\s*\w+ columns?\s*\/\s*\w+ rows/i,'')});
-    apply();[400,1200,2500].forEach(ms=>setTimeout(apply,ms));
-    body.addEventListener('change',()=>setTimeout(apply,0));
+    run();
+    watch.observe(body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','hidden','class','disabled']});
+    body.addEventListener('change',()=>setTimeout(run,0));
+    [400,900,1800,3000].forEach(ms=>setTimeout(run,ms));
   }
 
   /* A panel's own "Program Setup" title repeats the card heading. */
@@ -249,6 +483,8 @@
       dock.style.setProperty('margin','12px -'+pad.paddingRight+' -'+pad.paddingBottom+' -'+pad.paddingLeft,'important');
     });
     pin();setTimeout(pin,400);
+    const body=$('#setupPage .setup-columns > :first-child .setup-body');
+    if(body)uniform(body);
   }
 
   /* ----- 2. Programs that already have a setup screen and a run screen: restyle the setup screen ----- */
@@ -286,7 +522,7 @@
         card.classList.add('cc-card');
         card.append(title,body);
         hideOwnTitle(body);
-        if(i)instrBody=body;else{setupCard=card;twoColumns(body)}
+        if(i)instrBody=body;else{setupCard=card;uniform(body)}
       });
     }
     const top=ownHeader?[head,banner]:[banner];
@@ -453,7 +689,7 @@
     tidySpaces(page);
     chainSpaces(head);
     hideOwnTitle(leftBody);
-    twoColumns(leftBody);
+    uniform(leftBody);
     if(instructions){hideOwnTitle(rightBody);numberInstructions(rightBody)}
     addSaveDock(left,setup);
 

@@ -42,11 +42,8 @@ html.cc-run .cc-header{border:1px solid #d3e1f0;border-radius:12px;margin:0 0 10
 /* the program's own setup and instructions, moved into the two cards */
 .cc-slot>.cc-moved{display:block!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;background:transparent!important;max-width:none!important;width:auto!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;position:static!important}
 .cc-slot .cc-open{display:block!important;max-height:none!important;height:auto!important;overflow:visible!important;opacity:1!important;visibility:visible!important;padding-left:0!important;padding-right:0!important;border:0!important}
-.cc-slot .cc-open.cc-grid{display:grid!important}
 .cc-slot .cc-gone,.cc-instr-slot .cc-gone{display:none!important}
 .cc-setup-slot input[type=checkbox]+*,.cc-setup-slot input[type=checkbox]~span{font-size:12px!important}
-.cc-slot [class*="setup-grid"]>*{grid-area:auto!important}
-.cc-slot [class*="setup-grid"],.cc-slot [class*="setupgrid"],.cc-slot .form-grid,.cc-slot .fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
 .cc-setup-slot label{font:800 12px/1.35 Inter,system-ui,sans-serif!important;color:#436587!important;text-transform:none!important;letter-spacing:0!important}
 .cc-setup-slot select,.cc-setup-slot input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){min-height:38px;width:100%;max-width:100%;border:1px solid #c9d9ec!important;border-radius:9px!important;background-color:#fff!important;color:#11355e!important;font:600 12px Inter,system-ui,sans-serif!important;padding:0 10px!important;margin-top:4px}
 .cc-setup-slot textarea{width:100%;max-width:100%;border:1px solid #c9d9ec;border-radius:9px;font:600 12px Inter,system-ui,sans-serif;padding:8px 10px}
@@ -88,3 +85,38 @@ html.cc-dress body{background:#fff}
 
 /* Save bar pinned to the foot of Program Setup (Body Parts, Show Me a Calm Body). */
 #setupPage .setup-body>.setup-save-dock.cc-pinned{position:sticky!important;z-index:3;padding:13px 16px!important;background:rgba(255,255,255,.96)!important;border-top:1px solid #d8e5f4!important}
+
+/* Program Setup and Instructions share the width equally, as on Colors. */
+@media (min-width:901px){#setupPage .setup-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+
+/* Tablet held upright: Program Setup takes the full width with Instructions under it. */
+@media (min-width:651px) and (max-width:900px) and (orientation:portrait){
+html body #setupPage .setup-columns{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important}
+html body #setupPage .setup-columns>.section-card,html body #setupPage .setup-columns>.section-card:last-child{grid-column:1!important;grid-row:auto!important}
+html body #setupPage .setup-columns>.section-card:last-child{height:26dvh!important;max-height:26dvh!important;overflow:hidden!important}
+html body #setupPage .setup-columns>.section-card:last-child:has(details:not([open])){height:auto!important}
+}
+
+/* ---------- every setup screen: Colors' boxes, in Colors' order ---------- */
+.cc-std{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:11px!important;align-content:start;align-items:start;min-width:0;width:100%;text-align:left}
+.cc-std>*{min-width:0}
+.cc-std details.cc-flat::details-content{display:contents}
+.cc-std .cc-field{flex-direction:column;justify-content:flex-start;align-items:stretch!important;gap:5px;text-align:left!important}
+.cc-std .cc-field.cc-field{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;grid-area:auto!important;width:auto!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important}
+.cc-std:not(#cc-none):not(#cc-none2) label.cc-field,.cc-std:not(#cc-none):not(#cc-none2) .cc-field label{font:800 12px/1.38 Inter,system-ui,sans-serif!important;color:#436587!important;margin:0!important;text-transform:none!important;letter-spacing:0!important;text-align:left!important}
+.cc-std:not(#cc-none):not(#cc-none2) .cc-field select,.cc-std:not(#cc-none):not(#cc-none2) .cc-field input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),.cc-std:not(#cc-none):not(#cc-none2) .cc-blank{height:38px!important;min-height:38px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0 10px!important;border:1px solid #c9d9ec!important;border-radius:9px!important;background-color:#fff!important;color:#11355e!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;font:600 12px Inter,system-ui,sans-serif!important;box-sizing:border-box}
+.cc-std:not(#cc-none):not(#cc-none2) .cc-field textarea{width:100%;max-width:100%;min-height:60px;margin:0;border:1px solid #c9d9ec;border-radius:9px;font:600 12px Inter,system-ui,sans-serif;padding:8px 10px;box-sizing:border-box}
+.cc-std:not(#cc-none):not(#cc-none2) .cc-field input[type=checkbox],.cc-std:not(#cc-none):not(#cc-none2) .cc-field input[type=radio]{width:auto!important;height:auto!important;min-height:0!important;margin:0 6px 0 0!important}
+.cc-std:not(#cc-none):not(#cc-none2) .cc-field select:disabled,.cc-std:not(#cc-none):not(#cc-none2) .cc-blank{background-color:#f3f6fa!important;background-image:none!important;color:#6d829c!important;opacity:1!important}
+.cc-std:not(#cc-none):not(#cc-none2) .cc-blank{display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cc-std .cc-span{grid-column:1/-1!important}
+.cc-std .cc-off.cc-off.cc-off{display:none!important}
+.cc-std .cc-sub{font:900 13px/1.3 Inter,system-ui,sans-serif;color:#11355e;border-top:1px solid #e2ecf7;padding-top:11px;margin-top:3px}
+.cc-std .cc-chain{display:grid;gap:6px;padding:9px 10px;border:1px solid #c9ddf5;border-radius:11px;background:#f5f9ff}
+.cc-std .cc-chain-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 7px}
+.cc-std .cc-chain-head strong{font:800 12px/1.38 Inter,system-ui,sans-serif;color:#1b5fa8}
+.cc-std .cc-chain-head small{font:550 10px/1.38 Inter,system-ui,sans-serif;color:#557498}
+.cc-std .cc-chain-steps{display:flex;flex-wrap:wrap;gap:5px}
+.cc-std .cc-step{display:grid;place-items:center;width:27px;height:27px;border-radius:7px;border:1px solid #b6d5fa;background:#dfedff;color:#155fb3;font:900 12px/1 Inter,system-ui,sans-serif}
+.cc-std .cc-step.is-d{border-color:#efd49e;background:#fff0d5;color:#94600c}
+
