@@ -240,6 +240,15 @@
     /* 1:1 Count adds its Save bar above the cards; Colors keeps Save at the foot of Program Setup. */
     const bar=$('#countingSaveToolbar'),card=$('#setupPage .setup-columns > :first-child');
     if(bar&&card){bar.classList.add('cc-docked');card.append(bar)}
+    /* Colors pins Save to the foot of Program Setup; do the same where a program leaves it at the end of the scroll. */
+    const pin=()=>$$('#setupPage .setup-columns .setup-body>.setup-save-dock').forEach(dock=>{
+      if(getComputedStyle(dock).position==='sticky')return;
+      const pad=getComputedStyle(dock.parentElement);
+      dock.classList.add('cc-pinned');
+      dock.style.setProperty('bottom','-'+pad.paddingBottom,'important');
+      dock.style.setProperty('margin','12px -'+pad.paddingRight+' -'+pad.paddingBottom+' -'+pad.paddingLeft,'important');
+    });
+    pin();setTimeout(pin,400);
   }
 
   /* ----- 2. Programs that already have a setup screen and a run screen: restyle the setup screen ----- */

@@ -85,3 +85,6 @@ html.cc-dress body{background:#fff}
 #setupPage .form-grid>div:has(>label+label)>label{font-size:12px;font-weight:800;color:#436587}
 #setupPage .form-grid>div:has(>label+label)>label>select{height:38px;padding:0 10px;font-family:inherit;font-size:12px;font-weight:600;color:#11355e;border:1px solid #c9d9ec;border-radius:9px;background-color:#fff}
 #setupPage .form-grid>div:has(>label+label)>label>select:disabled{color:#8a9bae}
+
+/* Save bar pinned to the foot of Program Setup (Body Parts, Show Me a Calm Body). */
+#setupPage .setup-body>.setup-save-dock.cc-pinned{position:sticky!important;z-index:3;padding:13px 16px!important;background:rgba(255,255,255,.96)!important;border-top:1px solid #d8e5f4!important}
