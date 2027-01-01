@@ -280,7 +280,7 @@ console.log('COMPASS_UNIFIED_SPED_BCBA_QUEUE_PASS');
      const editAnchor=view.querySelector('#programEditButtonAnchor');
      const body=view.querySelector('#programLibraryBody');
      const fixture=document.createElement('tr');
-     fixture.innerHTML='<td>Fixture Program</td><td>Receptive</td><td>ELA</td><td>Visual check</td><td>Active</td><td>Oct 26, 2026</td><td><div class="cp-row-actions"><button class="btn small" data-preview-library-program="fixture">Preview</button><button class="btn small cp-program-open">Open</button></div></td>';
+     fixture.innerHTML='<td>Fixture Program</td><td>Math</td><td>Visual check</td><td>Active</td><td>Oct 26, 2026</td><td><div class="cp-row-actions"><button class="btn small" data-preview-library-program="fixture">Preview</button><button class="btn small cp-program-open">Open</button></div></td>';
      body.appendChild(fixture);
      const last=fixture.querySelector('td:last-child'),lastRect=rect(last),buttons=[...fixture.querySelectorAll('button')].map(rect);
      const audit={cards,headers:[...view.querySelectorAll('.cp-program-table thead th')].map(n=>n.textContent.trim()),
@@ -297,7 +297,7 @@ console.log('COMPASS_UNIFIED_SPED_BCBA_QUEUE_PASS');
    });
    assert.equal(programsAudit.cards.length,4,'All four Programs dashboard metrics must remain');
    assert(programsAudit.cards.every(c=>Math.abs(c.y-programsAudit.cards[0].y)<=2),'Program metrics must remain in one row at desktop widths');
-   assert.deepEqual(programsAudit.headers,['Program Name','Program Type / Skill','Domain','Description','Status','Last Updated','Actions'],'Program library must show approved columns');
+   assert.deepEqual(programsAudit.headers,['Program Name','Domains','Description','Status','Last Updated','Actions'],'Program library must show approved columns');
    assert(programsAudit.assign&&programsAudit.editAnchor&&programsAudit.domain&&programsAudit.sort&&programsAudit.page&&programsAudit.preview,'Program Library workflow controls must be present');
    assert(programsAudit.cards.every(c=>c.right<=width+2),'Program summary cards overflow desktop viewport');
    assert(programsAudit.buttons.every(b=>b.width>30&&b.height>=28),'Program action buttons must remain readable');

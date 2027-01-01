@@ -52,7 +52,7 @@ function derive(data){
   const iep=linked.length?linked.map(g=>'Goal '+(g.annual_goal_number==null?'—':Number(g.annual_goal_number))+' – '+str(g.title||g.goal_area||'IEP Goal')).join(' | '):'—';
   const status=String(a.status||'').toLowerCase(),phase=String(a.instance_config?.acquisition_status||a.instance_config?.program_phase||'').toLowerCase();
   const display=status==='mastered'?'Mastered':status==='hold'?'On Hold':/maintenance/.test(phase)?'Maintenance':status==='active'?'In Progress':status||'—';
-  return {n:i+1,name:str(d.program_name||a.program_name||'Program'),domain:str(cfg.skill_type||cfg.primary_domain||cfg.program_type||d.runner_key||'General').replace(/\bcompass[-_\s]+/gi,'').replace(/[_-]/g,' '),iep,behavior:rate==null?'—':rate.toFixed(1),accuracy:total?Math.round(correct/total*100)+'%':'—',status:display};
+  return {n:i+1,name:str(d.program_name||a.program_name||'Program'),domain:Array.isArray(d.learning_domains)&&d.learning_domains.length?d.learning_domains.join(', '):str(cfg.skill_type||cfg.primary_domain||cfg.program_type||d.runner_key||'General').replace(/\bcompass[-_\s]+/gi,'').replace(/[_-]/g,' '),iep,behavior:rate==null?'—':rate.toFixed(1),accuracy:total?Math.round(correct/total*100)+'%':'—',status:display};
  });
  return {rows,active:assignments.filter(p=>p.assignment.status==='active').length,goals:goals.filter(g=>g.status==='active').length};
 }
