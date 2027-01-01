@@ -1,0 +1,87 @@
+/* COMPASS: one setup screen for every program, matching the Colors program. */
+
+/* ---------- shared pieces (header, title banner, save bar, cards) ---------- */
+.cc-header,.cc-banner,.cc-save,.cc-notice,.cc-columns,.cc-card,.cc-header *,.cc-banner *,.cc-save *,.cc-card *{box-sizing:border-box}
+.cc-header,.cc-banner,.cc-save,.cc-notice,.cc-columns{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#11355e;text-align:left}
+.cc-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:60px;padding:8px 25px;background:#fff;border-bottom:1px solid #d3e1f0}
+.cc-header h1.cc-title{margin:0!important;padding:0;font:900 27px/1.1 Inter,system-ui,sans-serif!important;color:#11355e!important;letter-spacing:-.4px}
+.cc-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cc-student{font-size:13px;font-weight:800;color:#11355e;background:#eef5fd;border-radius:999px;padding:8px 13px}
+button.cc-btn{min-height:40px;padding:8px 14px;border-radius:11px;border:1px solid #c9d9ec;background:#fff;color:#11355e;font:800 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer;width:auto;margin:0}
+button.cc-btn.cc-primary{background:#1e70f2!important;border-color:#1e70f2!important;color:#fff!important}
+button.cc-btn[disabled]{opacity:.55;cursor:not-allowed}
+.cc-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 13px 0;margin:0}
+.cc-banner h2{margin:0!important;padding:0;font:700 23px/1.4 Inter,system-ui,sans-serif!important;color:#11355e!important}
+.cc-banner p{margin:3px 0 0!important;font-size:13px;line-height:1.4;color:#597493}
+.cc-pill{font-size:12px;font-weight:800;color:#087f4a;background:#e5f5ed;border-radius:999px;padding:8px 13px;max-width:100%}
+.cc-pill:empty{display:none}
+.cc-save{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex:0 0 auto;margin:0;padding:13px 16px;background:#fff;border-top:1px solid #d8e5f4}
+.cc-save button.cc-btn{min-width:136px;min-height:44px;font-size:14px;flex:0 0 auto}
+.cc-save span{font-size:12px;color:#5c728a;margin-right:auto}
+.cc-notice{margin:8px 13px 0;padding:9px 14px;background:#fff7e0;border:1px solid #ecd596;border-radius:10px;font-size:12.5px;font-weight:700;color:#6d5200}
+.cc-columns{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px;padding:12px 13px 13px;align-items:stretch}
+.cc-card{background:#fff;border:1px solid #d3e1f0;border-radius:17px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.cc-card-head{background:#f8fbff;border-bottom:1px solid #d3e1f0;padding:19px 17px;font:900 17px/1.3 Inter,system-ui,sans-serif;color:#11355e;margin:0}
+.cc-card-body{padding:15px 16px;overflow:auto;flex:1;min-height:0}
+@media(min-width:901px) and (min-height:600px){
+  .cc-columns .cc-card{height:var(--cc-card-h,calc(100vh - 150px));min-height:440px}
+}
+@media(max-width:900px){.cc-columns{grid-template-columns:minmax(0,1fr)!important}.cc-header h1.cc-title{font-size:21px!important}}
+
+/* ---------- one-page programs: the setup screen is shown first, the trial screen on Run ---------- */
+html.cc-split.cc-setup .cc-hide{display:none!important}
+html.cc-split.cc-run #ccPage{display:none!important}
+html.cc-split.cc-setup body{background:#fff!important;padding:0!important;margin:0!important;display:block!important}
+html.cc-split.cc-setup .cc-anc{display:block!important;max-width:none!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important;overflow:visible!important;grid-template-columns:none!important}
+html.cc-split.cc-setup #compassV25ReviewLauncher{display:none!important}
+.cc-header .cc-back{display:none}
+html.cc-run .cc-header .cc-back{display:inline-block}
+html.cc-run .cc-header .cc-run-btn{display:none}
+html.cc-run .cc-header{border:1px solid #d3e1f0;border-radius:12px;margin:0 0 10px}
+
+/* the program's own setup and instructions, moved into the two cards */
+.cc-slot>.cc-moved{display:block!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;background:transparent!important;max-width:none!important;width:auto!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;position:static!important}
+.cc-slot .cc-open{display:block!important;max-height:none!important;height:auto!important;overflow:visible!important;opacity:1!important;visibility:visible!important;padding-left:0!important;padding-right:0!important;border:0!important}
+.cc-slot .cc-open.cc-grid{display:grid!important}
+.cc-slot .cc-gone,.cc-instr-slot .cc-gone{display:none!important}
+.cc-setup-slot input[type=checkbox]+*,.cc-setup-slot input[type=checkbox]~span{font-size:12px!important}
+.cc-slot [class*="setup-grid"]>*{grid-area:auto!important}
+.cc-slot [class*="setup-grid"],.cc-slot [class*="setupgrid"],.cc-slot .form-grid,.cc-slot .fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+.cc-setup-slot label{font:800 12px/1.35 Inter,system-ui,sans-serif!important;color:#436587!important;text-transform:none!important;letter-spacing:0!important}
+.cc-setup-slot select,.cc-setup-slot input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){min-height:38px;width:100%;max-width:100%;border:1px solid #c9d9ec!important;border-radius:9px!important;background-color:#fff!important;color:#11355e!important;font:600 12px Inter,system-ui,sans-serif!important;padding:0 10px!important;margin-top:4px}
+.cc-setup-slot textarea{width:100%;max-width:100%;border:1px solid #c9d9ec;border-radius:9px;font:600 12px Inter,system-ui,sans-serif;padding:8px 10px}
+.cc-instr-slot,.cc-instr-slot li,.cc-instr-slot p{font-size:14px;line-height:1.55}
+
+/* instructions list, used when a program has no instructions panel of its own */
+.cc-instr-slot ol:not(.cc-steps){list-style:none;padding-left:0;counter-reset:cc}
+.cc-instr-slot ol:not(.cc-steps)>li{counter-increment:cc;position:relative;padding-left:35px;min-height:26px;margin-bottom:12px}
+.cc-instr-slot ol:not(.cc-steps)>li::before{content:counter(cc);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:#e1efff;color:#1761c4;display:flex;align-items:center;justify-content:center;font:900 12px Inter,system-ui,sans-serif}
+ol.cc-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+ol.cc-steps li{display:flex;gap:9px;align-items:flex-start;margin:0;font:400 14px/1.6 Inter,system-ui,sans-serif;color:#11355e}
+ol.cc-steps li>b{flex:0 0 26px;height:26px;border-radius:50%;background:#e1efff;color:#1761c4;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+ol.cc-steps li>div{min-width:0;overflow-wrap:anywhere}
+
+/* ---------- programs that already have two screens: restyle the setup screen ---------- */
+html.cc-dress body{background:#fff}
+.cc-dressed-page{padding:0!important;margin:0!important;max-width:none!important;background:#fff!important}
+.cc-dressed-page:not([hidden]).cc-block{display:block!important}
+.cc-dressed-page .cc-own-gone,.cc-own-gone{display:none!important}
+.cc-dressed-page .cc-columns{margin:0!important}
+.cc-dressed-page .cc-columns>.cc-card{padding:0!important;margin:0!important;gap:0!important;position:static!important}
+.cc-dressed-page .cc-card-body>*:first-child{margin-top:0}
+
+.cc-has-save #compassV251SaveButton{display:none!important}
+@media print{.cc-header,.cc-save{display:none!important}}
+
+/* 1:1 Count: its own Save bar, docked at the foot of Program Setup like Colors. */
+#setupPage .setup-columns>*>#setupFold{flex:1 1 auto;min-height:0}
+#setupPage .setup-columns>*>#countingSaveToolbar.cc-docked{position:static;flex:0 0 auto;margin:0;border:0;border-top:1px solid #d9e6f2;border-radius:0;background:#fff;box-shadow:none;justify-content:flex-end}
+#setupPage #countingSaveToolbar.cc-docked #countingSaveSetupStatus{order:-1}
+
+/* Colors-style screens: paired drop-downs that a program packs into one row get the same two columns. */
+#setupPage .form-grid>div:has(>label+label){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:end}
+#setupPage .form-grid>div:has(>label+label)>label{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;margin:0}
+#setupPage .form-grid>div:has(>label+label)>label>select{width:100%;min-width:0}
+#setupPage .form-grid>div:has(>label+label)>label{font-size:12px;font-weight:800;color:#436587}
+#setupPage .form-grid>div:has(>label+label)>label>select{height:38px;padding:0 10px;font-family:inherit;font-size:12px;font-weight:600;color:#11355e;border:1px solid #c9d9ec;border-radius:9px;background-color:#fff}
+#setupPage .form-grid>div:has(>label+label)>label>select:disabled{color:#8a9bae}

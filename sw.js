@@ -1,12 +1,14 @@
 /* COMPASS service worker: online navigation is authoritative; caches are offline fallbacks only. */
-const CACHE='compass-shell-v2027010101';
+const CACHE='compass-shell-v2027010102';
 // Cache the canonical application and current program adapters; never prefetch archived loaders.
 const CORE=[
   "./",
   "./index.html",
   "./program-hub.html",
   "./manifest.webmanifest",
-  "./compass-page2-standard.js?v=20261031-materials-v25-2",
+  "./compass-page2-standard.js?v=20270101-colors-setup",
+  "./compass-colors-setup.css?v=20270101-1",
+  "./compass-colors-setup.js?v=20270101-1",
   "./compass-page2-standard.css?v=20261027-v3",
   "./compass-session-save-bridge.js?v=20261029-v1",
   "./compass-body-parts-v25.js",

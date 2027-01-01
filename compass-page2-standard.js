@@ -28,7 +28,9 @@
     if(!/id=["']setupPage["']/.test(html)||
        !/id=["']benchmarkSelect["']/.test(html)||
        !/id=["']chainSelect["']/.test(html)||
-       !html.includes('1:1 Counting'))return html;
+       !html.includes('1:1 Counting')||
+       // Other programs share that wording but save with their own button; a second one could not save.
+       /saveSetupBtn/.test(html))return html;
     if(html.includes('id="compass-counting-setup-save-addon"'))return html;
     const [css,js]=await Promise.all(['css','js'].map(async ext=>{
       const response=await fetch('./compass-counting-setup-save.'+ext+'?v=20261031-v2',{cache:'no-store'});
@@ -46,7 +48,7 @@
       /id=["']behaviorList["']/.test(html) &&
       /class=["'][^"']*run-grid/.test(html);
   }
-  async function standardize(html){
+  async function standardizeRunner(html){
     if(typeof html!=='string')return html;
     const handwashing=await withHandwashing(html);
     if(handwashing!==null)return handwashing;
@@ -140,5 +142,41 @@
     const runner=cleaned.includes(legacyImageToggle)?cleaned.replace(legacyImageToggle,improvedImageToggle):cleaned;
     return withCountingSave(runner.replace(/<\/head>/i,'<style id="compass-definitive-page2-v3">\n'+style+'\n</style></head>'));
   }
-  global.COMPASS_PAGE2_STANDARD=Object.freeze({version:'20261031-v26-materials-release',isPage2Program,standardize});
+  // One setup screen for every program, matching Colors. Layout only; added after
+  // the program's own runner is prepared. If the files cannot load, the program
+  // still opens unchanged.
+  let setupAssets=null;
+  async function withColorsSetup(html){
+    if(typeof html!=='string'||html.includes('id="compass-colors-setup-js"'))return html;
+    const end=html.lastIndexOf('</body>');
+    if(end<0||!/<\/head>/i.test(html))return html;
+    try{
+      if(!setupAssets)setupAssets=Promise.all(['css','js'].map(async ext=>{
+        const r=await fetch('./compass-colors-setup.'+ext+'?v=20270101-1');
+        const text=r.ok?await r.text():'';
+        // Only ever insert the real file, never an error page or another file served in its place.
+        if(!text.includes(ext==='js'?'__COMPASS_COLORS_SETUP__':'.cc-header'))throw Error('Setup screen file unavailable ('+ext+')');
+        return text;
+      })).catch(e=>{setupAssets=null;throw e});
+      const [css,js]=await setupAssets;
+      const body=html.slice(0,end)+'<script id="compass-colors-setup-js">'+js+'<'+'/script>'+html.slice(end);
+      const early='<style id="compass-colors-setup-css">html.cc-pending body{visibility:hidden}\n'+css+'</style>'+
+        '<script>document.documentElement.classList.add("cc-pending");setTimeout(function(){document.documentElement.classList.remove("cc-pending")},4000)<'+'/script>';
+      return body.replace(/<\/head>/i,()=>early+'</head>');
+    }catch(e){
+      if(typeof console!=='undefined')console.warn('COMPASS setup screen not applied',e);
+      return html;
+    }
+  }
+  // Beading rewrote three score labels every time the screen changed, which set
+  // itself off again without end and froze the page. Only write when different.
+  function stopLabelLoop(html){
+    if(typeof html!=='string'||!html.includes('compass-beading-application-v1'))return html;
+    return html.replace(/\b(good|bad|stats\[2\])\.childNodes\[0\]\.nodeValue=('[^']*');/g,
+      (all,el,text)=>'{const node='+el+'.childNodes[0];if(node.nodeValue!=='+text+')node.nodeValue='+text+'}');
+  }
+  async function standardize(html){
+    return withColorsSetup(stopLabelLoop(await standardizeRunner(html)));
+  }
+  global.COMPASS_PAGE2_STANDARD=Object.freeze({version:'20270101-v27-colors-setup',isPage2Program,standardize});
 })(window);
