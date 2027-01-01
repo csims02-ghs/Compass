@@ -152,7 +152,7 @@
     if(end<0||!/<\/head>/i.test(html))return html;
     try{
       if(!setupAssets)setupAssets=Promise.all(['css','js'].map(async ext=>{
-        const r=await fetch('./compass-colors-setup.'+ext+'?v=20270101-3');
+        const r=await fetch('./compass-colors-setup.'+ext+'?v=20270101-4');
         const text=r.ok?await r.text():'';
         // Only ever insert the real file, never an error page or another file served in its place.
         if(!text.includes(ext==='js'?'__COMPASS_COLORS_SETUP__':'.cc-header'))throw Error('Setup screen file unavailable ('+ext+')');
@@ -178,5 +178,5 @@
   async function standardize(html){
     return withColorsSetup(stopLabelLoop(await standardizeRunner(html)));
   }
-  global.COMPASS_PAGE2_STANDARD=Object.freeze({version:'20270101-v29-same-setup',isPage2Program,standardize});
+  global.COMPASS_PAGE2_STANDARD=Object.freeze({version:'20270101-v30-no-scroll-trials',isPage2Program,standardize});
 })(window);

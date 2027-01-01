@@ -120,3 +120,68 @@ html body #setupPage .setup-columns>.section-card:last-child:has(details:not([op
 .cc-std .cc-step{display:grid;place-items:center;width:27px;height:27px;border-radius:7px;border:1px solid #b6d5fa;background:#dfedff;color:#155fb3;font:900 12px/1 Inter,system-ui,sans-serif}
 .cc-std .cc-step.is-d{border-color:#efd49e;background:#fff0d5;color:#94600c}
 
+/* ----- trial screen with no scroll bar (set only while the trial screen is showing) ----- */
+html.cc-runfit header.topbar{display:none!important}
+html.cc-runfit body .app{height:100dvh!important;max-height:100dvh!important}
+html.cc-runfit body #runPage.active{flex:1 1 0!important;height:auto!important;min-height:0!important}
+html.cc-runfit body #runPage #runGrid.run-grid{height:100%!important;padding:8px!important;gap:8px!important;box-sizing:border-box}
+html.cc-runfit body #runPage #runGrid.run-grid.no-controls{grid-template-columns:minmax(0,1fr)!important}
+html.cc-runfit body #runPage #runGrid.run-grid.no-controls .score-card.score-card{display:none!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls){grid-template-columns:minmax(0,1fr) clamp(360px,34.6vw,440px)!important}
+html.cc-runfit body #runPage #runGrid.run-grid .material-top #resetViewBtn{min-height:40px!important}
+html.cc-runfit body #runPage #runGrid.run-grid .material-top #resetViewBtn[hidden]{display:none!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card{display:flex!important;flex-direction:column!important;gap:7px!important;padding:10px!important;overflow:hidden!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card > *{flex:0 0 auto!important;min-height:0!important;max-height:none!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .score-head{display:flex!important;gap:8px!important;height:auto!important;min-height:44px!important;margin:0!important;position:static!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .score-head h2{display:none!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .score-head button{flex:1 1 0!important;min-width:0!important;height:44px!important;min-height:44px!important;margin:0!important;padding:4px!important;font-size:14px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .score-head button[hidden]{display:none!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card #backBtn{order:1}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card #imagesOnlyBtn{order:2;flex-grow:1.2!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card #endBtn{order:3;flex-grow:1.2!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .score-stats,html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .trial-id{margin:0!important;height:auto!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .mastery-run-progress{margin:0!important;padding:0!important;border:0!important;background:none!important;font-size:11px!important;line-height:1.25!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .mastery-run-progress:empty{display:none!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card p.score-label{margin:0 0 4px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card p.score-label.cc-plain{display:none!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .score-buttons{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:0!important;height:auto!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .score-buttons button{height:66px!important;min-height:66px!important;margin:0!important;padding:3px!important;font-size:14px!important;line-height:1.35!important;white-space:normal!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .score-buttons .cc-mark{display:block!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card > .behavior-block{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;gap:6px!important;margin:0!important;overflow:hidden!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .behavior-head{flex:0 0 auto!important;min-height:24px!important;margin:0!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card #behaviorList#behaviorList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:max-content!important;align-content:start!important;gap:6px!important;margin:0!important;padding:0!important;flex:0 1 auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card #behaviorList#behaviorList > :not(.behavior-row){grid-column:1/-1}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card #behaviorList#behaviorList .behavior-row.behavior-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important;margin:0!important;padding:6px 8px!important;height:auto!important;min-height:0!important;max-height:none!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .behavior-row label,html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .behavior-row > strong{display:flex!important;align-items:center;gap:7px;margin:0!important;min-height:22px!important;font-size:14px!important;line-height:1.2!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .behavior-row input{width:20px!important;height:20px!important;min-height:0!important;margin:0!important;flex:0 0 auto}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .behavior-row .freq{display:grid!important;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)!important;align-items:center!important;justify-items:stretch!important;gap:4px!important;width:100%!important;text-align:center}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .behavior-row .freq button{width:100%!important;min-width:0!important;height:40px!important;min-height:40px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card #behaviorList#behaviorList.cc-many .behavior-row.behavior-row{gap:1px!important;padding:3px 6px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card #behaviorList.cc-many .behavior-row label,html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card #behaviorList.cc-many .behavior-row > strong{min-height:18px!important;font-size:12.5px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card #behaviorList.cc-many .behavior-row .freq button{height:36px!important;min-height:36px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .validation{margin:0!important;min-height:0!important;line-height:1.25!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .validation:empty{display:none!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card > .cc-foot{display:flex!important;gap:8px!important;margin-top:auto!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .cc-foot button{flex:1 1 0!important;min-width:0!important;width:auto!important;height:50px!important;min-height:50px!important;margin:0!important;padding:4px 8px!important;position:static!important;white-space:normal!important;line-height:1.2!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .cc-foot button[hidden]{display:none!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .cc-foot button{font-size:13px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .cc-foot #correctLastBtn{flex-grow:1.4!important;font-size:12px!important;padding:3px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .cc-foot #saveNextBtn{flex-grow:1.15!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .cc-foot #nextProgramBtn{flex-grow:1.25!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .cc-foot #saveNextBtn:only-child,html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card .cc-foot #saveNextBtn:not([hidden]):not(:disabled){font-size:14px!important}
+/* seven or eight behaviors on a short screen: tighten the spacing so they all stay in view */
+@media (max-height:640px){
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card.cc-crowded{gap:4px!important;padding:7px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card.cc-crowded .score-head{min-height:38px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card.cc-crowded .score-head button{height:38px!important;min-height:38px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card.cc-crowded .score-stats .stat{display:flex!important;justify-content:center;align-items:baseline;gap:5px;padding:2px!important;min-height:0!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card.cc-crowded .score-stats .stat strong{font-size:15px!important;margin:0!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card.cc-crowded .score-buttons button{height:50px!important;min-height:50px!important;line-height:1.15!important;font-size:12.5px!important;padding:1px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card.cc-crowded > .behavior-block{gap:3px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card.cc-crowded .behavior-head{min-height:20px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card.cc-crowded #behaviorList#behaviorList{gap:4px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card.cc-crowded #behaviorList#behaviorList .behavior-row.behavior-row{padding:2px 5px!important;gap:0!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card.cc-crowded .behavior-row input{width:17px!important;height:17px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card.cc-crowded #behaviorList .behavior-row .freq button{height:34px!important;min-height:34px!important}
+html.cc-runfit body #runPage #runGrid.run-grid:not(.no-controls) .score-card.score-card.cc-crowded .cc-foot button{height:42px!important;min-height:42px!important}
+}

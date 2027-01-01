@@ -462,6 +462,54 @@
     });
   }
 
+  /* ----- trial screen with no scroll bar -----
+     For the programs listed, on a tablet or computer held sideways: the top bar is
+     put away and its buttons move into the scoring column. The program's own
+     buttons are moved, never replaced, so scoring and saving work as before. */
+  const RUN_FIT=['CP-COLORS','CP-1TO1-COUNT'];
+  function runFit(){
+    if(!RUN_FIT.includes(config().program_code))return;
+    const page=$('#runPage'),grid=$('#runGrid'),card=grid&&$('.score-card',grid);
+    const head=card&&$('.score-head',card),top=grid&&$('.material-top',grid),list=card&&$('#behaviorList',card);
+    if(!page||!head||!top||!list||!$('#saveNextBtn',card))return;
+    const query=window.matchMedia('(orientation:landscape) and (min-width:700px) and (min-height:520px)');
+    const foot=el('div','cc-foot');
+    const moves=[['backBtn',head],['endBtn',head],['resetViewBtn',top],['correctLastBtn',foot],['saveNextBtn',foot],['nextProgramBtn',foot]];
+    let marks=null;
+    const apply=()=>{
+      const on=query.matches&&page.classList.contains('active');
+      if(on===!!marks)return;
+      if(on){
+        card.append(foot);
+        marks=moves.map(([id,to])=>{
+          const n=doc.getElementById(id);if(!n)return null;
+          const mark=doc.createComment(id);n.before(mark);to.append(n);return [mark,n];
+        }).filter(Boolean);
+      }else{
+        marks.forEach(([mark,n])=>mark.replaceWith(n));foot.remove();marks=null;
+      }
+      root.classList.toggle('cc-runfit',on);
+      window.dispatchEvent(new Event('resize'));
+    };
+    /* The mark goes on its own line above the words, so three buttons fit side by side. */
+    const stack=()=>$$('[data-score]',card).forEach(b=>{
+      if(b.firstElementChild)return;
+      const parts=clean(b.textContent).match(/^([^A-Za-z0-9\s]+)\s+(.+)$/);
+      if(parts)b.replaceChildren(el('span','cc-mark',parts[1]),doc.createTextNode(' '+parts[2]));
+    });
+    /* "Score Target Step" repeats the buttons. A distractor or probe step is still announced. */
+    const heading=$('.score-buttons',card)?.previousElementSibling;
+    const plain=()=>heading&&heading.classList.toggle('cc-plain',/^score (teaching|target) step$/i.test(clean(heading.textContent)));
+    const crowd=()=>{const many=$$('.behavior-row',list).length>6;list.classList.toggle('cc-many',many);card.classList.toggle('cc-crowded',many)};
+    const watch=(node,fn)=>{fn();new MutationObserver(fn).observe(node,{childList:true,characterData:true,subtree:true})};
+    watch($('.score-buttons',card),stack);
+    if(heading)watch(heading,plain);
+    watch(list,crowd);
+    new MutationObserver(apply).observe(page,{attributes:true,attributeFilter:['class']});
+    query.addEventListener?query.addEventListener('change',apply):query.addListener(apply);
+    apply();
+  }
+
   /* ----- 1. Programs already built like Colors: only make sure they show their own name ----- */
   function nameOnly(name){
     const apply=()=>{
@@ -485,6 +533,7 @@
     pin();setTimeout(pin,400);
     const body=$('#setupPage .setup-columns > :first-child .setup-body');
     if(body)uniform(body);
+    runFit();
   }
 
   /* ----- 2. Programs that already have a setup screen and a run screen: restyle the setup screen ----- */
